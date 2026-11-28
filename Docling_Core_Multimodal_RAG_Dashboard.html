@@ -1,0 +1,322 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docling Core Study Dashboard</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#64748b;--line:#dde5ef;--nav:#10243e;--blue:#2563eb;--teal:#0f766e;--green:#15803d;--amber:#a16207;--red:#b42318;--shadow:0 10px 30px rgba(20,40,70,.08)}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}code{font-family:"Cascadia Code",Consolas,monospace}.sidebar{position:fixed;inset:0 auto 0 0;width:285px;background:var(--nav);color:#eaf1fa;padding:22px 15px;overflow:auto;z-index:5}.brand{padding:4px 9px 20px;border-bottom:1px solid #2c4563}.brand strong{display:block;font-size:17px}.brand small{color:#9db0c8}.navlabel{margin:18px 9px 7px;color:#91a5bd;font-size:10px;font-weight:800;letter-spacing:1.2px}.nav{display:flex;gap:10px;width:100%;border:0;background:transparent;color:#cbd7e6;padding:9px 10px;border-radius:9px;text-align:left;cursor:pointer;font-size:12px}.nav span{color:#7690ad;font-size:10px;min-width:18px}.nav:hover,.nav.active{background:#203c5c;color:#fff}.main{margin-left:285px}.topbar{height:66px;position:sticky;top:0;z-index:4;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 34px}.topbar input{flex:1;max-width:500px;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#f8fafc}.progress{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}.progress b{color:var(--blue)}.content{max-width:1180px;margin:auto;padding:30px 34px 70px}.hero{background:linear-gradient(120deg,#102b49,#175a70);color:#fff;padding:34px;border-radius:22px;box-shadow:var(--shadow);margin-bottom:26px}.hero h1{font-size:38px;line-height:1.15;margin:6px 0 12px}.hero p{max-width:800px;color:#d9e8f4;font-size:16px}.pill{display:inline-flex;background:rgba(255,255,255,.13);padding:5px 10px;border-radius:999px;font-size:11px;letter-spacing:.8px}.section{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:27px;margin:18px 0;box-shadow:var(--shadow);scroll-margin-top:84px}.section.hidden{display:none}.section-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:20px}.section-head small{color:var(--blue);font-weight:800;letter-spacing:1.1px}h2{margin:2px 0 0;font-size:25px}h3{margin:4px 0 8px}p{margin:8px 0 14px}.lead{font-size:16px;color:#475569}.done{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;color:var(--muted);cursor:pointer}.done.completed{background:#eaf8ef;color:var(--green);border-color:#b9e2c6}.grid{display:grid;gap:14px;margin:15px 0}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fbfdff}.card.accent{background:#edf5ff;border-color:#cfe0ff}.chips{display:flex;flex-wrap:wrap;gap:7px}.chips span{background:#e8eef7;padding:4px 9px;border-radius:999px;font-size:11px}.callout{padding:14px 16px;border-radius:11px;margin:15px 0;border-left:4px solid}.good{background:#ebf8ef;color:#166534;border-color:#22c55e}.info{background:#edf5ff;color:#1e4f91;border-color:#3b82f6}.warn{background:#fff8e6;color:#815b11;border-color:#f59e0b}.bad{background:#fff0ee;color:#9b2c24}.mini{padding:12px;border-radius:10px;font-weight:700;font-size:13px}.flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;padding:20px;background:#f1f5f9;border-radius:13px;margin:16px 0}.flow span{padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:9px;font-weight:700;font-size:12px}pre{position:relative;background:#0d1b2d;color:#dbeafe;border-radius:13px;padding:20px;overflow:auto;margin:15px 0;font-size:12px;line-height:1.65}.copy{position:absolute;right:9px;top:9px;border:1px solid #38506e;background:#172b44;color:#dbeafe;border-radius:7px;padding:5px 8px;cursor:pointer}.verify{border:1px dashed #9fb3ca;background:#f8fafc;padding:13px;border-radius:10px;margin-top:12px}ul{padding-left:21px}.checks li::marker{content:"✓  ";color:var(--green)}.cross li::marker{content:"•  ";color:var(--amber)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--line);padding:11px;text-align:left;vertical-align:top}th{background:#edf3fa}.checklist{display:grid;gap:9px}.checklist label{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fafcff}.checklist input{margin-right:9px}.empty{display:none;text-align:center;padding:40px;color:var(--muted)}@media(max-width:850px){.sidebar{position:static;width:auto;max-height:300px}.main{margin-left:0}.topbar{top:0;padding:0 16px}.content{padding:20px 14px}.two,.three{grid-template-columns:1fr}.hero h1{font-size:30px}}
+</style></head><body><aside class="sidebar"><div class="brand"><strong>Docling Core</strong><small>Focused Study Dashboard</small></div><div class="navlabel">CHAPTERS</div><button class="nav" data-target="overview"><span>01</span>Docling Core Overview</button><button class="nav" data-target="objects"><span>02</span>DoclingDocument vs Chunk Records</button><button class="nav" data-target="scope"><span>03</span>Is Docling a Universal Loader?</button><button class="nav" data-target="setup"><span>04</span>Installation and First Conversion</button><button class="nav" data-target="loader"><span>05</span>DocumentConverter + HybridChunker</button><button class="nav" data-target="formats"><span>06</span>Converting Different Document Formats</button><button class="nav" data-target="headings"><span>07</span>Text, Headings, and Section Context</button><button class="nav" data-target="tables"><span>08</span>Tables: Markdown and DataFrames</button><button class="nav" data-target="visuals"><span>09</span>Images, Diagrams, and Charts</button><button class="nav" data-target="ocr"><span>10</span>Scanned Pages and OCR</button><button class="nav" data-target="columns"><span>11</span>Multi-column Documents</button><button class="nav" data-target="combine"><span>12</span>Combine Content into RAG Records</button><button class="nav" data-target="qdrant"><span>13</span>Optional: Index in Qdrant</button><button class="nav" data-target="reference"><span>14</span>Element-by-element Quick Reference</button><button class="nav" data-target="practice"><span>15</span>Hands-on Practice Checklist</button></aside><main class="main"><header class="topbar"><input id="search" placeholder="Search topics, examples, APIs..."><div class="progress"><b id="count">0</b> / 15 complete</div></header><div class="content"><section class="hero"><span class="pill">DOCUMENT UNDERSTANDING → DOCLING CORE CHUNKS</span><h1>Docling Core for Multimodal RAG</h1><p>A focused learning portal covering structured document conversion with <code>DocumentConverter</code>, the <code>DoclingDocument</code> model from docling-core, supported formats, document elements, OCR, tables, visuals, <code>HybridChunker</code> chunking, and an optional Qdrant indexing example, with no framework wrapper required.</p></section><section id="overview" class="section"><div class="section-head"><div><small>FOUNDATION</small><h2>Docling Core Overview</h2></div><button class="done" data-done="overview">Mark complete</button></div>
+<div class="grid two"><article class="card"><h3>What Docling does</h3><p>Docling is an open-source document-understanding framework from IBM. It converts PDFs, Word documents, presentations, HTML, images, and scanned pages into a structured representation that preserves headings, paragraphs, lists, tables, layout, and reading order.</p><div class="chips"><span>PDF</span><span>DOCX</span><span>PPTX</span><span>HTML</span><span>Images</span><span>Scanned documents</span></div></article>
+<article class="card accent"><h3>What is Docling Core?</h3><p><strong>docling-core</strong> defines the data model and utilities behind Docling: the <strong>DoclingDocument</strong> type, its items (<code>TextItem</code>, <code>TableItem</code>, <code>PictureItem</code>), serializers/exporters, and chunkers such as <strong>HybridChunker</strong>. You use it directly, with no extra framework in between.</p><div class="callout good"><b>Core idea</b><br>Better document structure produces cleaner chunks and more useful metadata.</div></article></div>
+<div class="flow"><span>Source document</span><b>→</b><span>DocumentConverter</span><b>→</b><span>DoclingDocument</span><b>→</b><span>HybridChunker</span><b>→</b><span>Chunk records</span></div>
+<h3>Why traditional extraction can fail</h3><div class="grid three"><div class="mini bad">Broken tables</div><div class="mini bad">Lost headings</div><div class="mini bad">Wrong reading order</div><div class="mini bad">No layout awareness</div><div class="mini bad">Weak chunk boundaries</div><div class="mini bad">Limited provenance</div></div>
+</section><section id="objects" class="section"><div class="section-head"><div><small>CONCEPT</small><h2>DoclingDocument vs Chunk Records</h2></div><button class="done" data-done="objects">Mark complete</button></div>
+<div class="grid two"><article class="card"><h3>DoclingDocument</h3><p><strong>DocumentConverter().convert()</strong> returns a conversion result whose <code>.document</code> is a <strong>DoclingDocument</strong>.</p><ul><li>Rich hierarchy and layout</li><li>Tables, pictures, lists, sections</li><li>Reading order and provenance (<code>prov</code>: page number, bounding box)</li><li>Export to Markdown, HTML, or dictionary</li></ul></article><article class="card"><h3>Chunks from HybridChunker</h3><p><strong>HybridChunker().chunk(dl_doc=...)</strong> yields chunk objects. Each chunk has <code>.text</code> and <code>.meta</code>.</p><ul><li><code>chunk.text</code> is the raw chunk text</li><li><code>chunk.meta.headings</code> holds the section path</li><li><code>chunk.meta.doc_items</code> links back to source items and pages</li><li><code>chunker.contextualize(chunk)</code> prepends headings for embedding</li></ul></article></div>
+<div class="callout info"><b>Interview-ready answer:</b> <code>DocumentConverter</code> creates a <code>DoclingDocument</code>. docling-core's <code>HybridChunker</code> then splits it into structure-aware chunks that keep headings and provenance. The resulting records are plain Python objects, so they can go straight into any embedding model and vector database.</div>
+<p class="lead">Compare the two views of the same file:</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from docling.document_converter import DocumentConverter
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+
+conversion = DocumentConverter().convert(&quot;report.pdf&quot;)
+docling_doc = conversion.document
+print(type(docling_doc))
+print(docling_doc.export_to_markdown()[:1000])
+
+chunker = HybridChunker()
+chunks = list(chunker.chunk(dl_doc=docling_doc))
+
+print(type(chunks[0]))
+print(chunks[0].text[:500])
+print(chunks[0].meta.headings)
+print(chunker.contextualize(chunk=chunks[0])[:500])</code></pre></section><section id="scope" class="section"><div class="section-head"><div><small>SCOPE</small><h2>Is Docling a Universal Loader?</h2></div><button class="done" data-done="scope">Mark complete</button></div>
+<div class="callout warn"><b>Best description:</b> Docling is a universal <em>document</em> loader, not a universal <em>data</em> loader.</div>
+<div class="grid two"><article class="card"><h3>Good fit</h3><ul class="checks"><li>PDF, including complex layouts</li><li>DOCX and PPTX</li><li>HTML and Markdown documents</li><li>Images and scanned documents via OCR</li><li>Reports, policies, manuals, and research papers</li></ul></article><article class="card"><h3>Use specialized tooling instead</h3><ul class="cross"><li>CSV / Parquet: pandas or dedicated loaders</li><li>SQL: database connectors</li><li>REST APIs: API-specific ingestion</li><li>Audio/video: speech and media pipelines</li><li>Streaming/time series: source-native connectors</li></ul></article></div>
+</section><section id="setup" class="section"><div class="section-head"><div><small>SETUP</small><h2>Installation and First Conversion</h2></div><button class="done" data-done="setup">Mark complete</button></div>
+<p class="lead">Install <code>docling</code> for conversion and <code>docling-core</code> with its chunking extra for <code>HybridChunker</code>. OCR backends such as Tesseract may also require operating-system packages.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+
+pip install -U docling &quot;docling-core[chunking]&quot;
+pip install -U pandas tabulate</code></pre><pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from docling.document_converter import DocumentConverter
+
+converter = DocumentConverter()
+result = converter.convert(&quot;data/sample.pdf&quot;)
+doc = result.document
+
+markdown = doc.export_to_markdown()
+data = doc.export_to_dict()
+print(markdown[:2000])</code></pre></section><section id="loader" class="section"><div class="section-head"><div><small>CORE API</small><h2>DocumentConverter + HybridChunker: Markdown vs Chunks</h2></div><button class="done" data-done="loader">Mark complete</button></div>
+<div class="grid two"><article class="card"><h3>export_to_markdown()</h3><p>Returns the complete converted document as one structured Markdown string. Best for inspecting the full output, checking reading order, or applying your own heading-aware splitting.</p></article><article class="card accent"><h3>HybridChunker</h3><p>Returns multiple document-aware chunks. It first splits by document structure (sections, tables, lists), then splits oversized chunks and merges undersized ones by token count. This is the preferred starting point for most RAG ingestion flows.</p></article></div>
+<div class="callout good"><b>Be explicit:</b> with docling-core you create the chunker yourself: <code>HybridChunker()</code>. Pass a <code>tokenizer</code> (and <code>max_tokens</code>) only when you want chunk sizes aligned with a specific embedding model.</div>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from docling.document_converter import DocumentConverter
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+
+SOURCE = &quot;data/complex_report.pdf&quot;
+docling_doc = DocumentConverter().convert(SOURCE).document
+
+# Option 1: the complete structured Markdown
+markdown = docling_doc.export_to_markdown()
+
+# Option 2: document-aware chunks
+chunker = HybridChunker()
+chunk_records = []
+for i, chunk in enumerate(chunker.chunk(dl_doc=docling_doc)):
+    pages = sorted({
+        prov.page_no
+        for item in chunk.meta.doc_items
+        for prov in item.prov
+    })
+    chunk_records.append({
+        # contextualize() prepends the heading path, which helps embeddings
+        &quot;text&quot;: chunker.contextualize(chunk=chunk),
+        &quot;metadata&quot;: {
+            &quot;source&quot;: SOURCE,
+            &quot;element_type&quot;: &quot;text&quot;,
+            &quot;chunk_id&quot;: i,
+            &quot;headings&quot;: chunk.meta.headings or [],
+            &quot;pages&quot;: pages,
+        },
+    })
+
+for record in chunk_records[:5]:
+    print(&quot;--- CHUNK ---&quot;)
+    print(record[&quot;text&quot;])
+    print(record[&quot;metadata&quot;])</code></pre><div class="callout warn"><b>Version note:</b> Inspect the attributes of <code>chunk.meta</code> produced by your installed docling-core version. Do not assume every release exposes identical heading, page, or provenance fields.</div></section><section id="formats" class="section"><div class="section-head"><div><small>PRACTICE</small><h2>Converting Different Document Formats</h2></div><button class="done" data-done="formats">Mark complete</button></div>
+<p class="lead">The same <code>DocumentConverter</code> entry point works across supported document formats. Validate output quality for each format, especially tables, images, and scanned pages.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from pathlib import Path
+from docling.document_converter import DocumentConverter
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+
+supported = {&quot;.pdf&quot;, &quot;.docx&quot;, &quot;.pptx&quot;, &quot;.html&quot;, &quot;.htm&quot;, &quot;.md&quot;}
+converter = DocumentConverter()
+chunker = HybridChunker()
+all_chunks = []
+
+for path in Path(&quot;documents&quot;).rglob(&quot;*&quot;):
+    if path.is_file() and path.suffix.lower() in supported:
+        docling_doc = converter.convert(str(path)).document
+        for chunk in chunker.chunk(dl_doc=docling_doc):
+            all_chunks.append({
+                &quot;text&quot;: chunker.contextualize(chunk=chunk),
+                &quot;metadata&quot;: {
+                    &quot;source&quot;: str(path),
+                    &quot;element_type&quot;: &quot;text&quot;,
+                    &quot;headings&quot;: chunk.meta.headings or [],
+                },
+            })
+
+print(f&quot;Created {len(all_chunks)} chunk records&quot;)</code></pre></section><section id="headings" class="section"><div class="section-head"><div><small>PDF ELEMENTS</small><h2>Text, Headings, and Section Context</h2></div><button class="done" data-done="headings">Mark complete</button></div>
+<p>Docling recognizes headings as <strong>SectionHeaderItem</strong> objects in the DoclingDocument. <code>HybridChunker</code> carries the heading path into <code>chunk.meta.headings</code>, so each chunk knows which section it belongs to without any extra splitter.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from docling.document_converter import DocumentConverter
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+from docling_core.types.doc import SectionHeaderItem
+
+docling_doc = DocumentConverter().convert(&quot;data/report.pdf&quot;).document
+
+# 1) Inspect the heading outline directly from the DoclingDocument
+for item, level in docling_doc.iterate_items():
+    if isinstance(item, SectionHeaderItem):
+        print(&quot;  &quot; * (item.level - 1) + item.text)
+
+# 2) See the section context attached to each chunk
+chunker = HybridChunker()
+for chunk in list(chunker.chunk(dl_doc=docling_doc))[:5]:
+    print(chunk.meta.headings)
+    print(chunk.text[:500])</code></pre><div class="verify"><b>Verify:</b> paragraph fidelity, symbols, bullets, footnotes, heading levels, and whether headings are true structural headings rather than ordinary bold text.</div></section><section id="tables" class="section"><div class="section-head"><div><small>PDF ELEMENTS</small><h2>Tables: Markdown and DataFrames</h2></div><button class="done" data-done="tables">Mark complete</button></div>
+<div class="grid two"><article class="card"><h3>Path A: Markdown table</h3><p>Use <code>export_to_markdown()</code> (or HybridChunker table chunks) when the table can be embedded and retrieved as readable text.</p></article><article class="card"><h3>Path B: Structured table</h3><p>Use each <code>TableItem</code> in <code>docling_doc.tables</code>, export it to a DataFrame/CSV, and store the rendered table as a record with metadata.</p></article></div>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from pathlib import Path
+from docling.document_converter import DocumentConverter
+
+SOURCE = &quot;data/report.pdf&quot;
+docling_doc = DocumentConverter().convert(SOURCE).document
+Path(&quot;output/tables&quot;).mkdir(parents=True, exist_ok=True)
+
+table_records = []
+for index, table in enumerate(docling_doc.tables, start=1):
+    df = table.export_to_dataframe(doc=docling_doc)
+    df.to_csv(f&quot;output/tables/table_{index}.csv&quot;, index=False)
+
+    page_no = table.prov[0].page_no if table.prov else None
+    table_records.append({
+        &quot;text&quot;: f&quot;Table {index}\n{df.to_markdown(index=False)}&quot;,
+        &quot;metadata&quot;: {
+            &quot;source&quot;: SOURCE,
+            &quot;element_type&quot;: &quot;table&quot;,
+            &quot;table_number&quot;: index,
+            &quot;page&quot;: page_no,
+        },
+    })</code></pre><div class="verify"><b>Verify:</b> merged cells, multi-page tables, headers, units, footnotes, row alignment, and source-page provenance. Financial and compliance values must be checked against the source.</div></section><section id="visuals" class="section"><div class="section-head"><div><small>PDF ELEMENTS</small><h2>Images, Diagrams, and Charts</h2></div><button class="done" data-done="visuals">Mark complete</button></div>
+<div class="callout info"><b>Important:</b> Docling Core gives you <code>PictureItem</code> objects and their image data, but detecting or exporting a picture does not automatically make its visual meaning searchable. Export the asset, generate a factual description with a vision-language model or human review, then store the verified description as a record.</div>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from pathlib import Path
+from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import PdfPipelineOptions
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling_core.types.doc import PictureItem
+
+SOURCE = &quot;data/report.pdf&quot;
+
+# Picture images are only kept when this option is enabled
+options = PdfPipelineOptions()
+options.generate_picture_images = True
+options.images_scale = 2.0
+
+converter = DocumentConverter(format_options={
+    InputFormat.PDF: PdfFormatOption(pipeline_options=options)
+})
+docling_doc = converter.convert(SOURCE).document
+
+image_dir = Path(&quot;output/images&quot;)
+image_dir.mkdir(parents=True, exist_ok=True)
+
+image_records = []
+picture_count = 0
+for item, level in docling_doc.iterate_items():
+    if not isinstance(item, PictureItem):
+        continue
+    image = item.get_image(docling_doc)
+    if image is None:
+        continue
+
+    picture_count += 1
+    image_path = image_dir / f&quot;picture_{picture_count}.png&quot;
+    image.save(image_path, format=&quot;PNG&quot;)
+
+    # Replace with a caption produced by a VLM and verified against the image.
+    verified_caption = &quot;Verified factual description of this image or chart.&quot;
+    image_records.append({
+        &quot;text&quot;: f&quot;Figure description: {verified_caption}&quot;,
+        &quot;metadata&quot;: {
+            &quot;source&quot;: SOURCE,
+            &quot;element_type&quot;: &quot;image&quot;,
+            &quot;image_path&quot;: str(image_path),
+            &quot;page&quot;: item.prov[0].page_no if item.prov else None,
+        },
+    })</code></pre><div class="verify"><b>For charts:</b> validate values, axes, units, series names, legend labels, reporting period, and trend. Never invent a chart description.</div></section><section id="ocr" class="section"><div class="section-head"><div><small>PDF ELEMENTS</small><h2>Scanned Pages and OCR</h2></div><button class="done" data-done="ocr">Mark complete</button></div>
+<p>A scanned page is an image. OCR must recognize its text before it can be embedded or retrieved as text. This example configures Tesseract full-page OCR on the <code>DocumentConverter</code> and then chunks the result with <code>HybridChunker</code>.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from docling.datamodel.base_models import InputFormat
+from docling.datamodel.pipeline_options import (
+    PdfPipelineOptions,
+    TableStructureOptions,
+    TesseractCliOcrOptions,
+)
+from docling.document_converter import DocumentConverter, PdfFormatOption
+from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
+
+SOURCE = &quot;data/scanned_report.pdf&quot;
+
+options = PdfPipelineOptions()
+options.do_ocr = True
+options.do_table_structure = True
+options.table_structure_options = TableStructureOptions(do_cell_matching=True)
+options.ocr_options = TesseractCliOcrOptions(force_full_page_ocr=True)
+
+converter = DocumentConverter(format_options={
+    InputFormat.PDF: PdfFormatOption(pipeline_options=options)
+})
+docling_doc = converter.convert(SOURCE).document
+
+chunker = HybridChunker()
+ocr_records = [
+    {
+        &quot;text&quot;: chunker.contextualize(chunk=chunk),
+        &quot;metadata&quot;: {&quot;source&quot;: SOURCE, &quot;element_type&quot;: &quot;ocr_text&quot;},
+    }
+    for chunk in chunker.chunk(dl_doc=docling_doc)
+]</code></pre><div class="verify"><b>Verify:</b> names, dates, decimal points, currency symbols, low-resolution text, table cells, and page references. OCR output is not guaranteed to be perfect.</div></section><section id="columns" class="section"><div class="section-head"><div><small>PDF ELEMENTS</small><h2>Multi-column Documents</h2></div><button class="done" data-done="columns">Mark complete</button></div>
+<p>Docling performs layout analysis and reconstructs reading order during conversion. There is no separate multi-column switch in this workflow.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from pathlib import Path
+from docling.document_converter import DocumentConverter
+
+docling_doc = DocumentConverter().convert(&quot;data/two_column_paper.pdf&quot;).document
+markdown = docling_doc.export_to_markdown()
+
+Path(&quot;output&quot;).mkdir(exist_ok=True)
+Path(&quot;output/reading_order.md&quot;).write_text(markdown, encoding=&quot;utf-8&quot;)
+
+print(markdown[:5000])</code></pre><div class="verify"><b>Verify:</b> left/right column order, figures, sidebars, equations, and footnotes. Chunking cannot repair an incorrect reading order produced during conversion.</div></section><section id="combine" class="section"><div class="section-head"><div><small>PIPELINE</small><h2>Combine Content into RAG Records</h2></div><button class="done" data-done="combine">Mark complete</button></div>
+<p>Convert once, retain the conversion result, then assemble text chunks, table records, and verified visual descriptions into one list of records, each with <code>text</code> and <code>metadata</code>. Avoid indexing duplicate OCR and native text.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>all_records = [
+    *chunk_records,
+    *table_records,
+    *image_records,
+]
+
+for record in all_records:
+    print(
+        record[&quot;metadata&quot;].get(&quot;element_type&quot;, &quot;text&quot;),
+        record[&quot;text&quot;][:160],
+    )</code></pre><div class="grid three"><div class="mini good">Deduplicate content</div><div class="mini good">Attach source/page IDs</div><div class="mini good">Preserve asset paths</div><div class="mini good">Validate captions</div><div class="mini good">Inspect chunk sizes</div><div class="mini good">Test retrieved evidence</div></div></section><section id="qdrant" class="section"><div class="section-head"><div><small>DOWNSTREAM</small><h2>Optional: Index in Qdrant</h2></div><button class="done" data-done="qdrant">Mark complete</button></div>
+<p class="lead">Once Docling content is represented as plain text records, it can be embedded with sentence-transformers and stored in Qdrant using the Qdrant client directly. This section stays intentionally limited to the Docling Core ingestion path.</p>
+<pre><button class="copy" onclick="copyCode(this)">Copy</button><code>pip install -U qdrant-client sentence-transformers</code></pre><pre><button class="copy" onclick="copyCode(this)">Copy</button><code>from qdrant_client import QdrantClient, models
+from sentence_transformers import SentenceTransformer
+
+COLLECTION = &quot;docling_documents&quot;
+model = SentenceTransformer(&quot;sentence-transformers/all-MiniLM-L6-v2&quot;)
+client = QdrantClient(url=&quot;http://localhost:6333&quot;)
+
+if not client.collection_exists(COLLECTION):
+    client.create_collection(
+        collection_name=COLLECTION,
+        vectors_config=models.VectorParams(
+            size=model.get_sentence_embedding_dimension(),
+            distance=models.Distance.COSINE,
+        ),
+    )
+
+texts = [record[&quot;text&quot;] for record in all_records]
+vectors = model.encode(texts, normalize_embeddings=True)
+
+client.upsert(
+    collection_name=COLLECTION,
+    points=[
+        models.PointStruct(
+            id=i,
+            vector=vector.tolist(),
+            payload={&quot;text&quot;: record[&quot;text&quot;], **record[&quot;metadata&quot;]},
+        )
+        for i, (record, vector) in enumerate(zip(all_records, vectors))
+    ],
+)
+
+query = &quot;What is the quarterly revenue?&quot;
+hits = client.query_points(
+    collection_name=COLLECTION,
+    query=model.encode(query, normalize_embeddings=True).tolist(),
+    limit=5,
+).points
+
+for hit in hits:
+    print(round(hit.score, 3))
+    print(hit.payload[&quot;text&quot;])
+    print({k: v for k, v in hit.payload.items() if k != &quot;text&quot;})</code></pre></section><section id="reference" class="section"><div class="section-head"><div><small>REFERENCE</small><h2>Element-by-element Quick Reference</h2></div><button class="done" data-done="reference">Mark complete</button></div>
+<div class="table-wrap"><table><thead><tr><th>Element</th><th>Docling responsibility</th><th>Docling Core representation</th><th>Validate</th></tr></thead><tbody>
+<tr><td>Text</td><td>Text and layout extraction</td><td><code>TextItem</code> / <code>chunk.text</code></td><td>Symbols and paragraphs</td></tr>
+<tr><td>Headings</td><td>Hierarchy recognition</td><td><code>SectionHeaderItem</code> / <code>chunk.meta.headings</code></td><td>Heading level and context</td></tr>
+<tr><td>Tables</td><td>Table structure recognition</td><td><code>TableItem</code> → Markdown or DataFrame record</td><td>Rows, columns, units</td></tr>
+<tr><td>Images</td><td>Picture detection/export</td><td><code>PictureItem</code> + verified caption record</td><td>Caption matches image</td></tr>
+<tr><td>Scans</td><td>OCR-enabled pipeline</td><td>OCR text items / chunk records</td><td>Accuracy and provenance</td></tr>
+<tr><td>Columns</td><td>Layout and reading order</td><td>Markdown export / chunks</td><td>Column sequence</td></tr>
+<tr><td>Charts</td><td>Visual export; optional VLM</td><td><code>PictureItem</code> + verified description record</td><td>Values, axes, units, trend</td></tr>
+</tbody></table></div>
+</section><section id="practice" class="section"><div class="section-head"><div><small>PRACTICE</small><h2>Hands-on Practice Checklist</h2></div><button class="done" data-done="practice">Mark complete</button></div>
+<div class="checklist" id="checklist">
+<label><input type="checkbox"> Run export_to_markdown() and inspect the complete output.</label>
+<label><input type="checkbox"> Run HybridChunker and inspect chunk text and metadata.</label>
+<label><input type="checkbox"> Print the heading outline and inspect chunk.meta.headings.</label>
+<label><input type="checkbox"> Export tables to CSV and store each table as a record.</label>
+<label><input type="checkbox"> Export pictures and charts as image files.</label>
+<label><input type="checkbox"> Create and validate visual captions before indexing them.</label>
+<label><input type="checkbox"> Enable OCR and test a scanned document.</label>
+<label><input type="checkbox"> Test a two-column paper and validate reading order.</label>
+<label><input type="checkbox"> Combine outputs, deduplicate, and preserve source/page metadata.</label>
+<label><input type="checkbox"> Query the index and inspect retrieved evidence before trusting an answer.</label>
+</div>
+</section><div id="empty" class="empty">No matching sections. Try another search term.</div></div></main>
+<script>
+const sections=[...document.querySelectorAll('.section')], nav=[...document.querySelectorAll('.nav')];
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}nav.forEach(n=>n.onclick=()=>go(n.dataset.target));
+function copyCode(btn){navigator.clipboard.writeText(btn.parentElement.querySelector('code').innerText);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy',1200)}
+const key='docling-core-dashboard-complete';let done=JSON.parse(localStorage.getItem(key)||'[]');
+function renderDone(){document.querySelectorAll('.done').forEach(b=>{let yes=done.includes(b.dataset.done);b.classList.toggle('completed',yes);b.textContent=yes?'Completed ✓':'Mark complete'});document.getElementById('count').textContent=done.length}
+document.querySelectorAll('.done').forEach(b=>b.onclick=()=>{let id=b.dataset.done;done=done.includes(id)?done.filter(x=>x!==id):[...done,id];localStorage.setItem(key,JSON.stringify(done));renderDone()});renderDone();
+document.querySelectorAll('#checklist input').forEach((box,i)=>{let k='docling-core-check-'+i;box.checked=localStorage.getItem(k)==='1';box.onchange=()=>localStorage.setItem(k,box.checked?'1':'0')});
+document.getElementById('search').addEventListener('input',e=>{let q=e.target.value.toLowerCase().trim(),visible=0;sections.forEach(s=>{let show=!q||s.innerText.toLowerCase().includes(q);s.classList.toggle('hidden',!show);if(show)visible++});document.getElementById('empty').style.display=visible?'none':'block'});
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){nav.forEach(n=>n.classList.toggle('active',n.dataset.target===e.target.id))}}),{rootMargin:'-20% 0px -70% 0px'});sections.forEach(s=>obs.observe(s));
+</script></body></html>
