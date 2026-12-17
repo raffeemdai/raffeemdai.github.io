@@ -1,0 +1,3414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>Complete Production RAG Architecture with PII Security</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Aurora surfaces */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #a6bac2;
+
+      --outline: #4b6772;
+      --outline-variant: #253840;
+
+      --primary: #63c7d6;
+      --primary-hover: #8ad9e5;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #3b82f6;
+      --data-2: #22c55e;
+      --data-3: #f59e0b;
+      --data-4: #a855f7;
+      --data-5: #f43f5e;
+      --data-context: #415861;
+
+      --font-headline: 'Instrument Sans', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', 'IBM Plex Sans', sans-serif;
+      --font-label: 'Geist Mono', 'IBM Plex Mono', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --shadow-1: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-2: 0 8px 22px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 22px 60px rgba(0, 0, 0, 0.65);
+      --backdrop-scrim: rgba(4, 8, 10, 0.72);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 5 vibrant layer palettes (Aurora): solid base, active, border, badge, ink, muted */
+      --layer-blue-bg: #103b73;
+      --layer-blue-bg-strong: #1e63bd;
+      --layer-blue-grad: linear-gradient(145deg, #175099 0%, #0d2f5e 100%);
+      --layer-blue-grad-active: linear-gradient(145deg, #1e63bd 0%, #123f7d 100%);
+      --layer-blue-border: #60a5fa;
+      --layer-blue-badge: #2563eb;
+      --layer-blue-badge-text: #ffffff;
+      --layer-blue-ink: #eff6ff;
+      --layer-blue-muted: #bfdbfe;
+      --layer-blue-glow: 0 0 0 2px #93c5fd, 0 12px 28px rgba(37, 99, 235, 0.45);
+
+      --layer-green-bg: #0e4a34;
+      --layer-green-bg-strong: #197d58;
+      --layer-green-grad: linear-gradient(145deg, #146346 0%, #0a3827 100%);
+      --layer-green-grad-active: linear-gradient(145deg, #197d58 0%, #0f4d36 100%);
+      --layer-green-border: #4ade80;
+      --layer-green-badge: #15803d;
+      --layer-green-badge-text: #ffffff;
+      --layer-green-ink: #ecfdf5;
+      --layer-green-muted: #bbf7d0;
+      --layer-green-glow: 0 0 0 2px #86efac, 0 12px 28px rgba(34, 197, 94, 0.4);
+
+      --layer-amber-bg: #5c3308;
+      --layer-amber-bg-strong: #96560f;
+      --layer-amber-grad: linear-gradient(145deg, #7a450b 0%, #4a2805 100%);
+      --layer-amber-grad-active: linear-gradient(145deg, #96560f 0%, #613507 100%);
+      --layer-amber-border: #fbbf24;
+      --layer-amber-badge: #f59e0b;
+      --layer-amber-badge-text: #1c1002;
+      --layer-amber-ink: #fffbeb;
+      --layer-amber-muted: #fde68a;
+      --layer-amber-glow: 0 0 0 2px #fcd34d, 0 12px 28px rgba(245, 158, 11, 0.42);
+
+      --layer-purple-bg: #3e1d6e;
+      --layer-purple-bg-strong: #6835b8;
+      --layer-purple-grad: linear-gradient(145deg, #522991 0%, #2f1457 100%);
+      --layer-purple-grad-active: linear-gradient(145deg, #6835b8 0%, #3f1c75 100%);
+      --layer-purple-border: #c084fc;
+      --layer-purple-badge: #7e22ce;
+      --layer-purple-badge-text: #ffffff;
+      --layer-purple-ink: #f5f3ff;
+      --layer-purple-muted: #ddd6fe;
+      --layer-purple-glow: 0 0 0 2px #d8b4fe, 0 12px 28px rgba(168, 85, 247, 0.45);
+
+      --layer-red-bg: #691422;
+      --layer-red-bg-strong: #a82238;
+      --layer-red-grad: linear-gradient(145deg, #871b2d 0%, #4f0d18 100%);
+      --layer-red-grad-active: linear-gradient(145deg, #a82238 0%, #691321 100%);
+      --layer-red-border: #fb7185;
+      --layer-red-badge: #be123c;
+      --layer-red-badge-text: #ffffff;
+      --layer-red-ink: #fff1f2;
+      --layer-red-muted: #fecdd3;
+      --layer-red-glow: 0 0 0 2px #fda4af, 0 12px 28px rgba(244, 63, 94, 0.45);
+
+      --lane-offline-tint: linear-gradient(160deg, #11243b 0%, #0e1d2e 100%);
+      --lane-online-tint: linear-gradient(160deg, #10271f 0%, #0d1b1c 100%);
+      --lane-platform-tint: linear-gradient(160deg, #211530 0%, #161824 100%);
+      --flow-muted: #6a8791;
+      --flow-active: #63c7d6;
+      --flow-cross: #87d69b;
+
+      --positive: #87d69b;
+      --positive-bg: rgba(135, 214, 155, 0.14);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.10);
+      --error-bg: rgba(242, 116, 116, 0.12);
+      --focus: #63c7d6;
+
+      --display-size: clamp(2.25rem, 1.4rem + 3.1vw, 3.65rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.1rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.05rem);
+      --label-size: 0.75rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+      overflow-x: clip;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 500;
+      display: block;
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.15;
+      margin: 0;
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head h2 {
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.18;
+      margin: var(--space-xs) 0 0;
+    }
+    .section-head h2 strong { font-weight: 600; }
+    .section-lead {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0;
+    }
+
+    /* Buttons (Carbon sharp corners + 44px minimum touch targets) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.8125rem;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Hero / Masthead */
+    .hero {
+      padding: var(--space-xl) 0 var(--space-lg);
+      border-bottom: var(--rule);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .status-pill {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-left: 3px solid var(--primary);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: end;
+    }
+    .hero h1 {
+      font-size: var(--display-size);
+    }
+    .hero-desc {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-sm) 0 0;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+    }
+    .metric-tile .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      margin-top: var(--space-xs);
+      color: var(--on-surface);
+    }
+    .metric-tile .metric-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Layer Legend + Quick Step Jump */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: var(--rule);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .layer-blue-chip { background: var(--layer-blue-bg); border-color: var(--layer-blue-border); color: var(--layer-blue-ink); }
+    .layer-blue-chip .legend-dot { background: var(--layer-blue-border); }
+    .layer-green-chip { background: var(--layer-green-bg); border-color: var(--layer-green-border); color: var(--layer-green-ink); }
+    .layer-green-chip .legend-dot { background: var(--layer-green-border); }
+    .layer-amber-chip { background: var(--layer-amber-bg); border-color: var(--layer-amber-border); color: var(--layer-amber-ink); }
+    .layer-amber-chip .legend-dot { background: var(--layer-amber-border); }
+    .layer-purple-chip { background: var(--layer-purple-bg); border-color: var(--layer-purple-border); color: var(--layer-purple-ink); }
+    .layer-purple-chip .legend-dot { background: var(--layer-purple-border); }
+    .layer-red-chip { background: var(--layer-red-bg); border-color: var(--layer-red-border); color: var(--layer-red-ink); }
+    .layer-red-chip .legend-dot { background: var(--layer-red-border); }
+
+    .jump-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) 0 var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .jump-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .jump-btn:hover { background: var(--surface-container-high); }
+    .jump-btn.is-current {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* ══ PIN CORE — Sticky Scrollytelling Layout ══════════════════════════════ */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.88fr);
+      gap: var(--space-xl);
+      align-items: start;
+      padding-top: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0;
+      padding: var(--space-sm) 0;
+    }
+    .steps {
+      padding: 18vh 0 26vh;
+    }
+    .step {
+      min-height: 52vh;
+      display: grid;
+      align-content: center;
+      padding: var(--space-sm) 0;
+    }
+
+    /* Sticky Architecture Diagram Frame */
+    .arch-shell {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-height: calc(100vh - 1.5rem);
+      box-shadow: var(--shadow-1);
+    }
+    .arch-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--rule);
+    }
+    .arch-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .arch-step-badge {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .arch-toolbar-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .arch-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .mini-nav-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .mini-nav-btn:hover { background: var(--surface-container-high); }
+    .mini-nav-btn.is-toggled {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      font-weight: 600;
+    }
+
+    /* Interactive 3-Lane Diagram Canvas + SVG Flow Overlay */
+    .arch-canvas {
+      position: relative;
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      background: var(--background);
+      overflow: hidden;
+    }
+    .flow-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .flow-path {
+      fill: none;
+      stroke: var(--flow-muted);
+      stroke-width: 1.75;
+      opacity: 0.65;
+      transition: stroke var(--dur-short) var(--ease-out), stroke-width var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .flow-path.flow-cross {
+      stroke: var(--flow-cross);
+      stroke-width: 2.25;
+      opacity: 0.85;
+    }
+    .flow-path.flow-gov {
+      stroke: var(--layer-purple-border);
+      stroke-width: 1.4;
+      stroke-dasharray: 4 4;
+      opacity: 0.45;
+    }
+    .flow-path.flow-cache {
+      stroke: var(--layer-purple-border);
+      stroke-width: 1.6;
+      stroke-dasharray: 5 4;
+      opacity: 0.55;
+    }
+    .flow-path.is-active-flow {
+      stroke: var(--flow-active);
+      stroke-width: 3;
+      opacity: 1;
+    }
+    .flow-pulse {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 3;
+      stroke-dasharray: 8 10;
+      stroke-linecap: round;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .flow-pulse.is-pulsing {
+      opacity: 0.95;
+      animation: flowDash 1.1s linear infinite;
+    }
+    .arch-canvas.animations-paused .flow-pulse.is-pulsing {
+      animation: none;
+      opacity: 0.85;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -36; }
+    }
+
+    /* Security Banner inside Diagram */
+    .arch-security-strip {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--layer-red-bg);
+      border: 1.5px solid var(--layer-red-border);
+      color: var(--on-surface);
+      font-size: 0.72rem;
+    }
+    .arch-security-strip strong {
+      font-family: var(--font-label);
+      color: var(--layer-red-ink);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* 3 Lanes Grid inside Diagram */
+    .arch-lanes {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .lane-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: var(--space-xs);
+      border: 1px solid var(--outline-variant);
+    }
+    .lane-offline { background: var(--lane-offline-tint); }
+    .lane-online { background: var(--lane-online-tint); }
+    .lane-platform { background: var(--lane-platform-tint); }
+
+    .lane-header {
+      padding: var(--space-xs) var(--space-xs);
+      border-bottom: 2px solid var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+    .lane-num {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .lane-name {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+
+    .lane-stack {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.68rem;
+      flex: 1;
+    }
+
+    /* Layer-Coded Diagram Step Cards */
+    .diag-node {
+      position: relative;
+      width: 100%;
+      text-align: left;
+      padding: 0.34rem 0.45rem;
+      border-radius: 0;
+      border: 1.5px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: 0.1rem;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out);
+    }
+    .diag-node:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-1);
+    }
+    .diag-node.is-active-node {
+      outline: 3px solid var(--primary);
+      outline-offset: 1px;
+      box-shadow: var(--shadow-2);
+      z-index: 4;
+    }
+    .diag-node-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .diag-step-num {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.08rem 0.32rem;
+      color: var(--on-primary);
+      flex-shrink: 0;
+    }
+    .diag-node-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      line-height: 1.15;
+      flex: 1;
+    }
+    .diag-node-tool {
+      font-family: var(--font-label);
+      font-size: 0.66rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Explicit Layer Color Classes for Step & Governance Boxes */
+    .node-blue {
+      background: var(--layer-blue-bg);
+      border-color: var(--layer-blue-border);
+    }
+    .node-blue .diag-step-num { background: var(--layer-blue-badge); }
+    .node-blue.is-active-node { background: var(--layer-blue-bg-strong); }
+
+    .node-green {
+      background: var(--layer-green-bg);
+      border-color: var(--layer-green-border);
+    }
+    .node-green .diag-step-num { background: var(--layer-green-badge); }
+    .node-green.is-active-node { background: var(--layer-green-bg-strong); }
+
+    .node-amber {
+      background: var(--layer-amber-bg);
+      border-color: var(--layer-amber-border);
+    }
+    .node-amber .diag-step-num { background: var(--layer-amber-badge); }
+    .node-amber.is-active-node { background: var(--layer-amber-bg-strong); }
+
+    .node-purple {
+      background: var(--layer-purple-bg);
+      border-color: var(--layer-purple-border);
+    }
+    .node-purple .diag-step-num { background: var(--layer-purple-badge); }
+    .node-purple.is-active-node { background: var(--layer-purple-bg-strong); }
+
+    .node-red {
+      background: var(--layer-red-bg);
+      border-color: var(--layer-red-border);
+    }
+    .node-red .diag-step-num { background: var(--layer-red-badge); }
+    .node-red.is-active-node { background: var(--layer-red-bg-strong); }
+
+    /* Telemetry / Active Control Footer inside Sticky Diagram */
+    .arch-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--rule);
+      font-size: 0.78rem;
+    }
+    .arch-footer-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1;
+      min-width: 200px;
+    }
+    .arch-footer-rule strong {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--on-surface);
+    }
+
+    /* Narrative Step Cards in Right Column */
+    .step-card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--outline);
+      padding: var(--space-lg);
+      opacity: 0.55;
+      transform: translateY(6px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: none;
+      background: var(--background);
+      box-shadow: var(--shadow-1);
+    }
+    .step-card.card-blue { border-left-color: var(--layer-blue-border); }
+    .step-card.card-green { border-left-color: var(--layer-green-border); }
+    .step-card.card-amber { border-left-color: var(--layer-amber-border); }
+    .step-card.card-purple { border-left-color: var(--layer-purple-border); }
+    .step-card.card-red { border-left-color: var(--layer-red-border); }
+
+    .step.is-active .step-card.card-blue { background: var(--layer-blue-bg); }
+    .step.is-active .step-card.card-green { background: var(--layer-green-bg); }
+    .step.is-active .step-card.card-amber { background: var(--layer-amber-bg); }
+    .step.is-active .step-card.card-purple { background: var(--layer-purple-bg); }
+    .step.is-active .step-card.card-red { background: var(--layer-red-bg); }
+
+    .step-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .step-beat-idx {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .step-layer-pill {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      color: var(--on-primary);
+      text-transform: uppercase;
+    }
+    .pill-blue { background: var(--layer-blue-badge); }
+    .pill-green { background: var(--layer-green-badge); }
+    .pill-amber { background: var(--layer-amber-badge); }
+    .pill-purple { background: var(--layer-purple-badge); }
+    .pill-red { background: var(--layer-red-badge); }
+
+    .step-card h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+    }
+    .step-spec-box {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.85rem;
+    }
+    .step-spec-row {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: baseline;
+    }
+    .step-spec-key {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .step-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-xs);
+    }
+
+    /* Post-Scrolly Sections */
+    .content-section {
+      padding: var(--space-2xl) 0;
+      border-bottom: var(--rule);
+    }
+
+    /* Horizontal Process Strip (Section 2 & Section 3) */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+      align-items: stretch;
+    }
+    .pipeline-stage {
+      position: relative;
+      padding: var(--space-md);
+      border: 1.5px solid var(--outline-variant);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .pipeline-stage-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      color: var(--on-primary);
+      width: fit-content;
+    }
+    .pipeline-stage h3 {
+      margin: var(--space-xs) 0 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .pipeline-stage p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--on-surface);
+    }
+    .pipeline-arrow-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+      margin-top: auto;
+      padding-top: var(--space-xs);
+      border-top: 1px dashed var(--outline);
+    }
+
+    /* Callouts (Handbook / Carbon style) */
+    .callout {
+      background: var(--surface-container);
+      border-left: 5px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-lg) 0;
+    }
+    .callout.callout-danger {
+      background: var(--error-bg);
+      border-left-color: var(--error);
+    }
+    .callout.callout-amber {
+      background: var(--warning-bg);
+      border-left-color: var(--warning);
+    }
+    .callout h3 {
+      margin: 0 0 var(--space-xs);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .callout p { margin: 0; max-width: 75ch; }
+
+    /* Tables (Carbon zebra + mono headers) */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    table.carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-bottom: 2px solid var(--outline);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    table.carbon-table tbody tr.is-highlighted-row {
+      background: var(--primary-container);
+    }
+
+    /* Interactive Simulators */
+    .sim-panel {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .sim-output {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .sim-code {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--primary);
+      overflow-x: auto;
+    }
+    .sim-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Form Controls (always-visible label above input) */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+      min-width: 220px;
+      flex: 1;
+    }
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .carbon-input, .carbon-select {
+      height: 44px;
+      background: var(--background);
+      border: none;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      width: 100%;
+    }
+    .carbon-select { padding-right: var(--space-xl); }
+
+    /* Interactive Checklist */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 340px) {
+      .checklist-card { padding: var(--space-md); }
+    }
+    .checklist-card {
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .checklist-card h3 {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      padding-bottom: var(--space-sm);
+      border-bottom: 2px solid var(--primary);
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-xs);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+    }
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-item label {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      cursor: pointer;
+      flex: 1;
+    }
+    .check-item.is-checked {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+    }
+
+    /* Principles List */
+    .principles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .principle-card {
+      background: var(--surface-container);
+      border-top: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .principle-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .principle-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tool Detail Modal / Popup */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .modal-dialog {
+      background: var(--background);
+      border: 2px solid var(--on-surface);
+      box-shadow: var(--shadow-modal);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: grid;
+    }
+    .modal-header {
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .modal-body {
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .modal-footer {
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container);
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .alt-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .alt-tag {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+    }
+
+    footer {
+      padding: var(--space-xl) 0 var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1020px) {
+      .scrolly {
+        grid-template-columns: 1fr;
+      }
+      .scrolly-graphic {
+        position: relative;
+        height: auto;
+        top: auto;
+      }
+      .arch-shell { max-height: none; }
+      .steps { padding: var(--space-lg) 0; }
+      .step { min-height: auto; padding: var(--space-sm) 0; }
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 var(--space-sm); }
+      .arch-lanes { grid-template-columns: 1fr; }
+      .flow-svg-layer { display: none; }
+      .hero-stats { grid-template-columns: 1fr; }
+      .step-spec-row { grid-template-columns: 1fr; gap: 0.15rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* ══ AURORA THEME LAYER (vibrant gradient layer colours on dark) ══════════ */
+    h1, h2, h3, h4 { font-family: var(--font-headline); letter-spacing: -0.02em; }
+    .headline { font-weight: 500; }
+    .headline strong { font-weight: 700; color: var(--primary); }
+    .section-head h2 { font-weight: 500; }
+    .section-head h2 strong { font-weight: 700; color: var(--primary); }
+    .section-tagline {
+      margin: var(--space-sm) 0 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--tertiary);
+      letter-spacing: -0.01em;
+    }
+    .hero-subtitle {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin-top: var(--space-sm);
+    }
+    .hero { background: radial-gradient(1200px 380px at 12% -10%, rgba(99,199,214,0.12), transparent 60%), radial-gradient(900px 320px at 95% 0%, rgba(168,85,247,0.10), transparent 60%); }
+    .status-pill { border-radius: var(--rounded-full); border-left: 0; border: 1px solid var(--outline); background: var(--surface-container); color: var(--primary); }
+    .metric-tile { border-radius: var(--rounded-lg); background: linear-gradient(180deg, #162226 0%, #111a1e 100%); border: 1px solid var(--outline-variant); border-bottom: var(--indicator); }
+    .metric-tile .key-value { color: var(--primary); font-weight: 500; }
+
+    /* Gradient layer surfaces (nodes, pipeline stages, tiles, cards) */
+    .node-blue, .node-green, .node-amber, .node-purple, .node-red { border-width: 1.5px; border-style: solid; }
+    .node-blue   { background: var(--layer-blue-grad);   border-color: var(--layer-blue-border);   color: var(--layer-blue-ink); }
+    .node-green  { background: var(--layer-green-grad);  border-color: var(--layer-green-border);  color: var(--layer-green-ink); }
+    .node-amber  { background: var(--layer-amber-grad);  border-color: var(--layer-amber-border);  color: var(--layer-amber-ink); }
+    .node-purple { background: var(--layer-purple-grad); border-color: var(--layer-purple-border); color: var(--layer-purple-ink); }
+    .node-red    { background: var(--layer-red-grad);    border-color: var(--layer-red-border);    color: var(--layer-red-ink); }
+    .node-blue.is-active-node   { background: var(--layer-blue-grad-active);   box-shadow: var(--layer-blue-glow); }
+    .node-green.is-active-node  { background: var(--layer-green-grad-active);  box-shadow: var(--layer-green-glow); }
+    .node-amber.is-active-node  { background: var(--layer-amber-grad-active);  box-shadow: var(--layer-amber-glow); }
+    .node-purple.is-active-node { background: var(--layer-purple-grad-active); box-shadow: var(--layer-purple-glow); }
+    .node-red.is-active-node    { background: var(--layer-red-grad-active);    box-shadow: var(--layer-red-glow); }
+    .diag-node { border-radius: 0.5rem; }
+    .diag-node.is-active-node { outline: 2px solid #ffffff; outline-offset: 1px; }
+    .diag-node-tool { color: inherit; opacity: 0.82; }
+    .diag-node.is-dimmed { opacity: 0.22; filter: saturate(0.45); }
+    .diag-node.is-dimmed:hover { opacity: 0.6; }
+
+    /* Badges: white text on saturated badge colours (amber stays dark) */
+    .diag-step-num, .pipeline-stage-num, .step-layer-pill { color: #ffffff; border-radius: 0.3rem; }
+    .node-blue .diag-step-num,   .pill-blue   { background: var(--layer-blue-badge);   color: var(--layer-blue-badge-text); }
+    .node-green .diag-step-num,  .pill-green  { background: var(--layer-green-badge);  color: var(--layer-green-badge-text); }
+    .node-amber .diag-step-num,  .pill-amber  { background: var(--layer-amber-badge);  color: var(--layer-amber-badge-text); }
+    .node-purple .diag-step-num, .pill-purple { background: var(--layer-purple-badge); color: var(--layer-purple-badge-text); }
+    .node-red .diag-step-num,    .pill-red    { background: var(--layer-red-badge);    color: var(--layer-red-badge-text); }
+    .pipeline-stage { border-radius: var(--rounded-lg); box-shadow: var(--shadow-1); }
+    .pipeline-stage p { color: inherit; opacity: 0.88; }
+    .pipeline-stage h3 small { font-family: var(--font-label); font-size: 0.68rem; font-weight: 500; opacity: 0.8; letter-spacing: 0.04em; text-transform: uppercase; }
+    .pipeline-arrow-tag { color: inherit; opacity: 0.75; border-top-color: rgba(255,255,255,0.28); }
+
+    /* Diagram shell */
+    .arch-shell { border-radius: var(--rounded-lg); overflow: hidden; background: var(--background); }
+    .arch-canvas { background: linear-gradient(180deg, #0e1619 0%, #0c1214 100%); }
+    .lane-col { border-radius: var(--rounded-lg); border-color: var(--outline); }
+    .lane-header { border-bottom-color: var(--primary); }
+    .lane-num { color: var(--primary); }
+    .arch-security-strip { border-radius: var(--rounded); }
+    .arch-security-strip strong { color: var(--layer-red-muted); }
+    .index-bridge {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--layer-blue-grad); border-top: 1.5px solid var(--layer-blue-border); color: var(--layer-blue-ink);
+      font-family: var(--font-label); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .index-bridge .bridge-badge { background: var(--layer-blue-badge); color: #fff; padding: 1px 8px; border-radius: 4px; font-size: 0.65rem; }
+    .arch-toolbar, .arch-footer { background: var(--surface-container); }
+    .arch-step-badge { border-radius: 0.3rem; }
+    .mini-nav-btn { border-radius: var(--rounded); background: var(--surface-container-high); }
+    .mini-nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Legend chips become layer filters */
+    .legend-chip { cursor: pointer; min-height: 44px; padding: var(--space-sm) var(--space-md); border-radius: var(--rounded); border-width: 1.5px; font-family: var(--font-label); letter-spacing: 0.04em; text-transform: uppercase; transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+    .legend-chip:hover { transform: translateY(-1px); }
+    .legend-chip.is-selected { box-shadow: 0 0 0 2px var(--on-surface), var(--shadow-1); transform: translateY(-1px); }
+    .legend-chip.is-all { background: var(--primary-container); border-color: var(--primary); color: var(--on-primary-container); }
+    .layer-blue-chip   { background: var(--layer-blue-grad);   border-color: var(--layer-blue-border);   color: var(--layer-blue-ink); }
+    .layer-green-chip  { background: var(--layer-green-grad);  border-color: var(--layer-green-border);  color: var(--layer-green-ink); }
+    .layer-amber-chip  { background: var(--layer-amber-grad);  border-color: var(--layer-amber-border);  color: var(--layer-amber-ink); }
+    .layer-purple-chip { background: var(--layer-purple-grad); border-color: var(--layer-purple-border); color: var(--layer-purple-ink); }
+    .layer-red-chip    { background: var(--layer-red-grad);    border-color: var(--layer-red-border);    color: var(--layer-red-ink); }
+    .legend-dot { border-radius: 50%; }
+    .layer-blue-chip .legend-dot { background: var(--layer-blue-border); }
+    .layer-green-chip .legend-dot { background: var(--layer-green-border); }
+    .layer-amber-chip .legend-dot { background: var(--layer-amber-border); }
+    .layer-purple-chip .legend-dot { background: var(--layer-purple-border); }
+    .layer-red-chip .legend-dot { background: var(--layer-red-border); }
+
+    .jump-btn { border-radius: var(--rounded); background: var(--surface-container-high); }
+    .jump-btn.is-current { box-shadow: 0 0 0 2px rgba(99,199,214,0.35); }
+
+    /* Hero extras: architecture-rule banner + lane summary tiles */
+    .principle-banner { border-radius: var(--rounded-lg); padding: var(--space-md) var(--space-lg); box-shadow: var(--shadow-1); display: grid; gap: var(--space-xs); margin-top: var(--space-md); max-width: 70ch; }
+    .principle-banner p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+    .principle-banner .rule-badge { background: var(--layer-red-badge); color: #fff; padding: 2px 8px; border-radius: 4px; width: fit-content; font-family: var(--font-label); font-size: var(--label-size); letter-spacing: 0.06em; text-transform: uppercase; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-md); }
+    .summary-tile { border-radius: var(--rounded-lg); padding: var(--space-md) var(--space-lg); box-shadow: var(--shadow-1); display: grid; gap: var(--space-xs); align-content: start; }
+    .summary-tile .tile-num { font-family: var(--font-label); font-size: var(--label-size); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.9; }
+    .summary-tile h2 { font-size: 1.15rem; font-weight: 600; margin: 0; }
+    .summary-tile p { margin: 0; font-size: 0.88rem; color: inherit; opacity: 0.88; }
+
+    /* Narrative step cards */
+    .step-card { border-radius: var(--rounded-lg); background: var(--surface-container); }
+    .step.is-active .step-card { background: var(--surface-container-high); }
+    .step.is-active .step-card.card-blue   { background: var(--layer-blue-grad);   color: var(--layer-blue-ink); }
+    .step.is-active .step-card.card-green  { background: var(--layer-green-grad);  color: var(--layer-green-ink); }
+    .step.is-active .step-card.card-amber  { background: var(--layer-amber-grad);  color: var(--layer-amber-ink); }
+    .step.is-active .step-card.card-purple { background: var(--layer-purple-grad); color: var(--layer-purple-ink); }
+    .step.is-active .step-card.card-red    { background: var(--layer-red-grad);    color: var(--layer-red-ink); }
+    .step.is-active .step-card p { color: inherit; }
+    .step-card .step-summary { opacity: 0.92; }
+    .step-beat-idx { color: inherit; opacity: 0.85; }
+    .step-spec-box { background: rgba(8, 14, 16, 0.55); border-color: rgba(255,255,255,0.18); border-radius: var(--rounded); }
+    .step-spec-key { color: inherit; opacity: 0.75; }
+    .payload-well { background: rgba(8, 14, 16, 0.6); border: 1px dashed rgba(255,255,255,0.28); border-radius: var(--rounded); padding: var(--space-sm) var(--space-md); display: grid; gap: var(--space-xs); }
+    .payload-label { font-family: var(--font-label); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.8; }
+    .payload-well code { font-family: var(--font-label); font-size: 0.8rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; color: #d9f3f7; }
+    .btn { border-radius: var(--rounded); }
+    .btn-ghost { background: var(--surface-container-high); }
+    .step.is-active .step-card .btn-ghost { background: rgba(8,14,16,0.45); border-color: rgba(255,255,255,0.3); color: inherit; }
+    .step.is-active .step-card .btn-primary { background: #ffffff; color: #0c1214; }
+
+    /* Section content panels */
+    .callout { border-radius: var(--rounded-lg); border-left-width: 5px; }
+    .callout.callout-danger { background: var(--layer-red-grad); border-left-color: var(--layer-red-border); color: var(--layer-red-ink); }
+    .callout.callout-danger p + p { margin-top: var(--space-sm); color: var(--layer-red-muted); }
+    .callout.callout-amber { background: var(--layer-amber-grad); border-left-color: var(--layer-amber-border); color: var(--layer-amber-ink); }
+    .callout:not(.callout-danger):not(.callout-amber) { background: var(--layer-blue-grad); border-left-color: var(--layer-blue-border); color: var(--layer-blue-ink); }
+    .table-wrap { border-radius: var(--rounded-lg); }
+    table.carbon-table thead th { background: var(--surface-container-high); }
+    table.carbon-table tbody tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+    table.table-amber thead th { background: var(--layer-amber-grad); color: var(--layer-amber-ink); border-bottom-color: var(--layer-amber-border); }
+    table.table-red thead th { background: var(--layer-red-grad); color: var(--layer-red-ink); border-bottom-color: var(--layer-red-border); }
+    table.carbon-table tbody tr.is-highlighted-row { background: rgba(251,191,36,0.16); }
+    .sim-panel { border-radius: var(--rounded-lg); background: var(--layer-amber-grad); border-color: var(--layer-amber-border); color: var(--layer-amber-ink); }
+    .sim-panel .kicker { color: var(--layer-amber-muted); }
+    .sim-panel .label { color: var(--layer-amber-muted); }
+    .sim-panel.sim-red { background: var(--layer-red-grad); border-color: var(--layer-red-border); color: var(--layer-red-ink); }
+    .sim-panel.sim-red .kicker, .sim-panel.sim-red .label { color: var(--layer-red-muted); }
+    .sim-output { background: rgba(8,14,16,0.55); border-color: rgba(255,255,255,0.2); border-radius: var(--rounded); }
+    .sim-code { background: rgba(0,0,0,0.35); border-left-color: var(--primary); border-radius: 0.25rem; white-space: pre-wrap; word-break: break-word; }
+    .sim-panel .btn-ghost { background: rgba(8,14,16,0.45); border-color: rgba(255,255,255,0.3); color: inherit; }
+    .carbon-input, .carbon-select { background: var(--surface-container-high); border: 1px solid var(--outline); border-radius: var(--rounded); color: var(--on-surface); }
+    .carbon-input::placeholder { color: var(--on-surface-variant); }
+    .checklist-card { border-radius: var(--rounded-lg); box-shadow: var(--shadow-1); }
+    .checklist-card.node-blue, .checklist-card.node-green, .checklist-card.node-red, .checklist-card.node-purple { border-width: 1.5px; }
+    .checklist-card h3 { border-bottom-color: rgba(255,255,255,0.45); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+    .check-item { background: rgba(8,14,16,0.5); border-color: rgba(255,255,255,0.18); border-radius: var(--rounded); }
+    .check-item.is-checked { background: rgba(135,214,155,0.18); border-color: var(--positive); }
+    .domain-badge { font-family: var(--font-label); font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.16); }
+    .progress-track { height: 8px; width: 160px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--tertiary); transition: width var(--dur-long) var(--ease-out); }
+    .principle-card { border-radius: var(--rounded-lg); border-top-width: 1.5px; border-top-style: solid; box-shadow: var(--shadow-1); }
+    .principle-card p, .principle-card .label { color: inherit; opacity: 0.88; }
+    .alt-tag { border-radius: 99px; background: var(--surface-container-high); }
+    .modal-dialog { border-radius: var(--rounded-lg); border: 1.5px solid var(--outline); background: var(--surface-container-low); }
+    .modal-footer { background: var(--surface-container); }
+    .modal-body .payload-well { background: rgba(0,0,0,0.35); border-color: var(--outline); }
+    .modal-body .step-spec-box { background: var(--surface-container); border-color: var(--outline-variant); }
+    footer { border-top: var(--rule); }
+
+    /* ══ FIT-TO-VIEWPORT: keep every step (incl. 07 and 16) visible in the sticky diagram ══ */
+    .scrolly-graphic { padding: 0.25rem 0; }
+    .arch-shell { overflow-y: auto; overflow-x: hidden; max-height: calc(100vh - 0.75rem); }
+    .arch-canvas { flex-shrink: 0; padding: clamp(0.2rem, 0.8vh, 0.5rem) var(--space-md); gap: clamp(0.2rem, 0.7vh, 0.5rem); }
+    .arch-toolbar { padding: 0.25rem var(--space-md); }
+    .mini-nav-btn { min-height: 36px; }
+    .arch-security-strip { padding: 0.15rem var(--space-sm); font-size: 0.68rem; min-height: 0; }
+    .arch-lanes { gap: var(--space-sm); }
+    .lane-col { gap: clamp(0.2rem, 0.8vh, 0.5rem); padding: 0.3rem; }
+    .lane-header { padding: 0.1rem var(--space-xs); }
+    .lane-stack { gap: clamp(0.25rem, 1.1vh, 0.7rem); justify-content: flex-start; }
+    .diag-node { padding: clamp(0.22rem, 0.95vh, 0.55rem) 0.6rem; gap: 0.1rem; }
+    .diag-node-title { font-size: clamp(0.72rem, 1.55vh, 0.88rem); }
+    .diag-node-tool { font-size: clamp(0.62rem, 1.3vh, 0.74rem); }
+    .index-bridge { padding: 0.15rem var(--space-md); font-size: 0.6rem; }
+    .arch-footer { padding: 0.2rem var(--space-md); font-size: 0.72rem; }
+    @media (max-height: 700px) { .diag-node-tool { display: none; } .index-bridge span:first-child { display: none; } }
+    @media (max-width: 640px) { .legend-chip { width: 100%; justify-content: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Hero / Masthead (Static header) -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="kicker">ENTERPRISE RAG • END-TO-END REFERENCE ARCHITECTURE</span>
+        <div class="hero-badges">
+          <span class="status-pill">PII-AWARE</span>
+          <span class="status-pill">SECURE</span>
+          <span class="status-pill">OBSERVABLE</span>
+          <span class="status-pill">EVALUATED</span>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="headline">Complete Production <strong>RAG Architecture</strong> with PII Security</h1>
+          <div class="hero-subtitle">01 Ingestion &amp; Indexing • 02 Online RAG Execution • 03 Platform &amp; Governance</div>
+          <p class="hero-desc">
+            A visual-first enterprise architecture with connected process lanes, primary tools, vendor alternatives, and policy-driven PII controls. Scroll through all 16 sequential steps across Offline Ingestion &amp; Indexing, Online RAG Execution, and Platform &amp; Governance, or click any step box to inspect tools and runtime rules.
+          </p>
+          <p class="hero-desc">
+            A visual-first enterprise architecture across 3 connected process lanes and 16 pipeline steps — pairing primary capabilities with vendor alternatives, policy-driven PII controls, and runtime authorization boundaries.
+          </p>
+          <div class="principle-banner node-red">
+            <span class="rule-badge">Architecture Rule</span>
+            <p><strong>Core = capability, not a mandatory vendor.</strong> PII handling is policy-driven. Authorization is separate from masking.</p>
+            <p style="opacity:.85">Never send unauthorized content to the LLM, even if the PII has been masked.</p>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="metric-tile">
+            <span class="label">01 Ingestion &amp; Indexing</span>
+            <div class="key-value">01–07</div>
+            <div class="metric-sub">Documents become governed searchable knowledge</div>
+          </div>
+          <div class="metric-tile">
+            <span class="label">02 Online RAG Execution</span>
+            <div class="key-value">08–16</div>
+            <div class="metric-sub">Questions become grounded, authorized answers</div>
+          </div>
+          <div class="metric-tile">
+            <span class="label">03 Platform &amp; Gov</span>
+            <div class="key-value">21 Layers</div>
+            <div class="metric-sub">Shared controls operate across both paths</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid" aria-label="Lane summaries">
+        <div class="summary-tile node-blue">
+          <span class="tile-num">Lane 01 • Steps 1–7</span>
+          <h2>Offline Ingestion &amp; Indexing</h2>
+          <p>Documents become governed searchable knowledge. Preserve originals securely; only policy-approved representations move into chunking and indexes.</p>
+        </div>
+        <div class="summary-tile node-purple">
+          <span class="tile-num">Lane 02 • Steps 8–16</span>
+          <h2>Online RAG Execution</h2>
+          <p>Questions become grounded, authorized answers. Protect query, retrieved context, model request, answer, and telemetry.</p>
+        </div>
+        <div class="summary-tile node-green">
+          <span class="tile-num">Lane 03 • 7 Shared Controls</span>
+          <h2>Platform &amp; Governance</h2>
+          <p>Shared controls operate across both paths: OpenTelemetry, Langfuse, Ragas evals, KMS, governance, queues, and PII-safe ops.</p>
+        </div>
+        <div class="summary-tile node-amber">
+          <span class="tile-num">PII Lifecycle</span>
+          <h2>Detect → Policy → Audit</h2>
+          <p>PII actions are policy-dependent (Allow, Mask/Redact, Tokenize, Encrypt/Restrict, Quarantine) at ingestion and runtime boundaries.</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layer Color Legend + Quick Step Jump -->
+    <div class="legend-bar" aria-label="Architecture Layer Color Legend">
+      <div class="legend-items" role="group" aria-label="Filter diagram by architectural layer">
+        <span class="label">Layer Key / Filter:</span>
+        <button type="button" class="legend-chip is-all is-selected" data-layer-filter="all" onclick="setLayerFilter('all')">All 5 Layers (16 Steps)</button>
+        <button type="button" class="legend-chip layer-blue-chip" data-layer-filter="blue" onclick="setLayerFilter('blue')"><span class="legend-dot" aria-hidden="true"></span>Blue • Data &amp; Retrieval</button>
+        <button type="button" class="legend-chip layer-green-chip" data-layer-filter="green" onclick="setLayerFilter('green')"><span class="legend-dot" aria-hidden="true"></span>Green • Core Processing</button>
+        <button type="button" class="legend-chip layer-amber-chip" data-layer-filter="amber" onclick="setLayerFilter('amber')"><span class="legend-dot" aria-hidden="true"></span>Amber • PII &amp; Policy Checks</button>
+        <button type="button" class="legend-chip layer-purple-chip" data-layer-filter="purple" onclick="setLayerFilter('purple')"><span class="legend-dot" aria-hidden="true"></span>Purple • Orchestration &amp; Platform</button>
+        <button type="button" class="legend-chip layer-red-chip" data-layer-filter="red" onclick="setLayerFilter('red')"><span class="legend-dot" aria-hidden="true"></span>Red • Security &amp; Validation</button>
+      </div>
+      <span class="label">Core = capability, not a mandatory vendor</span>
+    </div>
+
+    <nav class="jump-strip" aria-label="Jump to Architecture Step">
+      <span class="label" style="margin-right: var(--space-xs);">Step Jump:</span>
+      <button type="button" class="jump-btn is-current" onclick="jumpToBeat(0)">All</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(1)">01</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(2)">02</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(3)">03</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(4)">04</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(5)">05</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(6)">06</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(7)">07</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(8)">08</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(9)">09</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(10)">10</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(11)">11</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(12)">12</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(13)">13</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(14)">14</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(15)">15</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(16)">16</button>
+      <button type="button" class="jump-btn" onclick="jumpToBeat(17)">Gov</button>
+    </nav>
+
+    <!-- Scrollytelling Main Stage -->
+    <section class="scrolly" aria-label="Interactive 16-Step Scrollytelling Architecture">
+      <!-- Sticky Persistent Architecture Diagram -->
+      <figure class="scrolly-graphic">
+        <div class="arch-shell">
+          <div class="arch-toolbar">
+            <div class="arch-toolbar-left">
+              <span class="arch-step-badge" id="toolbarBadge">OVERVIEW</span>
+              <span class="arch-toolbar-title" id="toolbarTitle">End-to-End 16-Step RAG &amp; PII Architecture</span>
+            </div>
+            <div class="arch-toolbar-actions">
+              <button type="button" class="mini-nav-btn" id="btnPrevBeat" onclick="stepBeat(-1)" aria-label="Previous step">Prev</button>
+              <button type="button" class="mini-nav-btn" id="btnNextBeat" onclick="stepBeat(1)" aria-label="Next step">Next</button>
+              <button type="button" class="mini-nav-btn is-toggled" id="btnToggleAnim" onclick="toggleFlowAnim()">Flow: Live</button>
+              <button type="button" class="mini-nav-btn" id="btnInspectCurrent" onclick="openCurrentPopup()">Inspect Tools</button>
+            </div>
+          </div>
+
+          <div class="arch-canvas" id="archCanvas">
+            <!-- SVG Directional Flow Arrows & Animated Connectors -->
+            <svg class="flow-svg-layer" id="flowSvg" aria-hidden="true">
+              <defs>
+                <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--flow-muted)" />
+                </marker>
+                <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--flow-active)" />
+                </marker>
+                <marker id="arrow-cross" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--flow-cross)" />
+                </marker>
+                <marker id="arrow-gov" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="var(--layer-purple-border)" />
+                </marker>
+              </defs>
+              <g id="flowPathsGroup"></g>
+            </svg>
+
+            <!-- Cross-cutting Security & Key Management Bar -->
+            <button type="button" class="diag-node node-red arch-security-strip" data-node-id="security" onclick="openToolPopup('security')">
+              <span><strong>SECURITY &amp; KEY MANAGEMENT</strong> — TLS • encryption at rest • KMS • Key Vault • Vault • secrets rotation</span>
+              <span class="label">Shared Boundary</span>
+            </button>
+
+            <!-- 3 Process Lanes -->
+            <div class="arch-lanes">
+              <!-- Lane 01: Ingestion & Indexing (Steps 1-7) -->
+              <div class="lane-col lane-offline">
+                <div class="lane-header">
+                  <span class="lane-num">01</span>
+                  <span class="lane-name">Ingestion &amp; Indexing</span>
+                </div>
+                <div class="lane-stack">
+                  <button type="button" class="diag-node node-blue" data-node-id="1" onclick="handleNodeClick(1)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">01</span>
+                      <span class="diag-node-title">Data Sources</span>
+                    </div>
+                    <div class="diag-node-tool">PDF • DOCX • SharePoint • S3 • Snowflake</div>
+                  </button>
+                  <button type="button" class="diag-node node-green" data-node-id="2" onclick="handleNodeClick(2)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">02</span>
+                      <span class="diag-node-title">Ingestion + Extraction</span>
+                    </div>
+                    <div class="diag-node-tool">Docling (Alt: Unstructured.io / LlamaParse)</div>
+                  </button>
+                  <button type="button" class="diag-node node-green" data-node-id="3" onclick="handleNodeClick(3)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">03</span>
+                      <span class="diag-node-title">OCR + Table Extraction</span>
+                    </div>
+                    <div class="diag-node-tool">Layout, tables, scans and images</div>
+                  </button>
+                  <button type="button" class="diag-node node-amber" data-node-id="4" onclick="handleNodeClick(4)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">04</span>
+                      <span class="diag-node-title">PII Detection + Classify</span>
+                    </div>
+                    <div class="diag-node-tool">Presidio + custom recognizers</div>
+                  </button>
+                  <button type="button" class="diag-node node-amber" data-node-id="5" onclick="handleNodeClick(5)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">05</span>
+                      <span class="diag-node-title">Policy-Based Protection</span>
+                    </div>
+                    <div class="diag-node-tool">Allow • mask • redact • tokenize • encrypt</div>
+                  </button>
+                  <button type="button" class="diag-node node-green" data-node-id="6" onclick="handleNodeClick(6)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">06</span>
+                      <span class="diag-node-title">Clean + Chunk + Enrich</span>
+                    </div>
+                    <div class="diag-node-tool">Docling HybridChunker + ACL metadata</div>
+                  </button>
+                  <button type="button" class="diag-node node-blue" data-node-id="7" onclick="handleNodeClick(7)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">07</span>
+                      <span class="diag-node-title">Embed + Index</span>
+                    </div>
+                    <div class="diag-node-tool">Embedding model + vector/keyword indexes</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lane 02: Online RAG Execution (Steps 8-16) -->
+              <div class="lane-col lane-online">
+                <div class="lane-header">
+                  <span class="lane-num">02</span>
+                  <span class="lane-name">Online RAG Execution</span>
+                </div>
+                <div class="lane-stack">
+                  <button type="button" class="diag-node node-blue" data-node-id="8" onclick="handleNodeClick(8)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">08</span>
+                      <span class="diag-node-title">User + API + Identity</span>
+                    </div>
+                    <div class="diag-node-tool">FastAPI • API Gateway • OAuth/OIDC</div>
+                  </button>
+                  <button type="button" class="diag-node node-red" data-node-id="9" onclick="handleNodeClick(9)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">09</span>
+                      <span class="diag-node-title">AuthN + Authorization</span>
+                    </div>
+                    <div class="diag-node-tool">RBAC / ABAC • tenant + document ACLs</div>
+                  </button>
+                  <button type="button" class="diag-node node-amber" data-node-id="10" onclick="handleNodeClick(10)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">10</span>
+                      <span class="diag-node-title">Query PII + Policy Check</span>
+                    </div>
+                    <div class="diag-node-tool">Detect → allow / transform / block</div>
+                  </button>
+                  <button type="button" class="diag-node node-purple" data-node-id="11" onclick="handleNodeClick(11)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">11</span>
+                      <span class="diag-node-title">RAG Orchestration + Cache</span>
+                    </div>
+                    <div class="diag-node-tool">LangGraph • permission-aware Redis cache</div>
+                  </button>
+                  <button type="button" class="diag-node node-blue" data-node-id="12" onclick="handleNodeClick(12)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">12</span>
+                      <span class="diag-node-title">Hybrid Retrieval + Filters</span>
+                    </div>
+                    <div class="diag-node-tool">Vector + BM25 • metadata + ACL filters</div>
+                  </button>
+                  <button type="button" class="diag-node node-amber" data-node-id="13" onclick="handleNodeClick(13)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">13</span>
+                      <span class="diag-node-title">Rerank + Context PII Check</span>
+                    </div>
+                    <div class="diag-node-tool">Cohere Rerank • minimize sensitive context</div>
+                  </button>
+                  <button type="button" class="diag-node node-red" data-node-id="14" onclick="handleNodeClick(14)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">14</span>
+                      <span class="diag-node-title">LLM Gateway + Firewall</span>
+                    </div>
+                    <div class="diag-node-tool">LiteLLM • NeMo / Lakera / Guardrails AI</div>
+                  </button>
+                  <button type="button" class="diag-node node-red" data-node-id="15" onclick="handleNodeClick(15)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">15</span>
+                      <span class="diag-node-title">Model + Output Validation</span>
+                    </div>
+                    <div class="diag-node-tool">Grounding • citations • schema • PII scan</div>
+                  </button>
+                  <button type="button" class="diag-node node-green" data-node-id="16" onclick="handleNodeClick(16)">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">16</span>
+                      <span class="diag-node-title">Response + Citations</span>
+                    </div>
+                    <div class="diag-node-tool">Authorized user • verified provenance</div>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Lane 03: Platform & Governance -->
+              <div class="lane-col lane-platform">
+                <div class="lane-header">
+                  <span class="lane-num">03</span>
+                  <span class="lane-name">Platform &amp; Gov</span>
+                </div>
+                <div class="lane-stack">
+                  <button type="button" class="diag-node node-amber" data-node-id="gov" onclick="openToolPopup('gov')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">GOV</span>
+                      <span class="diag-node-title">Data Governance</span>
+                    </div>
+                    <div class="diag-node-tool">Classification • residency • retention • audit</div>
+                  </button>
+                  <button type="button" class="diag-node node-purple" data-node-id="bg" onclick="openToolPopup('bg')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">JOB</span>
+                      <span class="diag-node-title">Background Processing</span>
+                    </div>
+                    <div class="diag-node-tool">Celery + Redis • Kafka • Prefect / Airflow</div>
+                  </button>
+                  <button type="button" class="diag-node node-purple" data-node-id="obs" onclick="openToolPopup('obs')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">OBS</span>
+                      <span class="diag-node-title">Observability + Eval</span>
+                    </div>
+                    <div class="diag-node-tool">OpenTelemetry • Langfuse • Prometheus</div>
+                  </button>
+                  <button type="button" class="diag-node node-purple" data-node-id="eval" onclick="openToolPopup('eval')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">QA</span>
+                      <span class="diag-node-title">RAG Quality + Safety</span>
+                    </div>
+                    <div class="diag-node-tool">Ragas • DeepEval • Promptfoo • red-team</div>
+                  </button>
+                  <button type="button" class="diag-node node-purple" data-node-id="deploy" onclick="openToolPopup('deploy')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">OPS</span>
+                      <span class="diag-node-title">Deployment + Delivery</span>
+                    </div>
+                    <div class="diag-node-tool">Docker • K8s / ECS • CI/CD • Terraform</div>
+                  </button>
+                  <button type="button" class="diag-node node-red" data-node-id="piisafe" onclick="openToolPopup('piisafe')">
+                    <div class="diag-node-top">
+                      <span class="diag-step-num">PII</span>
+                      <span class="diag-node-title">PII-Safe Operations</span>
+                    </div>
+                    <div class="diag-node-tool">Redact logs, traces, cache, queues &amp; errors</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="index-bridge">
+            <span>Step 7 → Step 12 Index Handoff: Policy-Approved Chunks + Tenant/Document ACL Metadata + Retention Lineage</span>
+            <span class="bridge-badge">Governed Hybrid Index</span>
+          </div>
+
+          <div class="arch-footer">
+            <div class="arch-footer-rule">
+              <strong id="footerRuleLabel">FLOW RULE:</strong>
+              <span id="footerRuleText">PII handling is policy-driven. Authorization is separate from masking. Click any card for tools &amp; alternatives.</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+
+      <!-- Scroll Narrative Beats (18 beats: Overview + Steps 1-16 + Lane 03) -->
+      <div class="steps" id="stepsContainer"></div>
+    </section>
+
+    <!-- Section 2: Offline Ingestion Lifecycle + PII Handling Outcomes -->
+    <section class="content-section" id="offline-ingestion">
+      <div class="section-head">
+        <div>
+          <span class="kicker">SECTION 02 · BATCH / EVENT-DRIVEN PATH</span>
+          <h2>Offline ingestion: <strong>document to governed index</strong></h2>
+          <p class="section-tagline">Only Policy-Approved Representations Enter Search Indexes</p>
+          <p class="section-lead">
+            This is the batch/event-driven path. Preserve the original securely where required; only the policy-approved representation should move into chunking, embedding, and search indexes.
+          </p>
+        </div>
+      </div>
+
+      <div class="pipeline-strip" aria-label="Offline Document Ingestion 6-Stage Flow">
+        <div class="pipeline-stage node-blue">
+          <span class="pipeline-stage-num pill-blue">1 · SOURCES</span>
+          <h3>Sources <small>· Data Sources</small></h3>
+          <p>Files • SharePoint • S3 / Blob • DBs</p>
+          <span class="pipeline-arrow-tag">Feeds Stage 2 →</span>
+        </div>
+        <div class="pipeline-stage node-green">
+          <span class="pipeline-stage-num pill-green">2 · EXTRACT</span>
+          <h3>Extract <small>· Docling</small></h3>
+          <p>Docling • OCR • tables • layout</p>
+          <span class="pipeline-arrow-tag">Feeds Stage 3 →</span>
+        </div>
+        <div class="pipeline-stage node-amber">
+          <span class="pipeline-stage-num pill-amber">3 · DETECT PII</span>
+          <h3>Detect PII <small>· Presidio</small></h3>
+          <p>Presidio • DLP • custom rules</p>
+          <span class="pipeline-arrow-tag">Feeds Stage 4 →</span>
+        </div>
+        <div class="pipeline-stage node-amber">
+          <span class="pipeline-stage-num pill-amber">4 · DECIDE POLICY</span>
+          <h3>Decide policy <small>· Policy Gate</small></h3>
+          <p>Allow • mask • redact • tokenize</p>
+          <span class="pipeline-arrow-tag">Feeds Stage 5 →</span>
+        </div>
+        <div class="pipeline-stage node-green">
+          <span class="pipeline-stage-num pill-green">5 · PREPARE</span>
+          <h3>Prepare <small>· Clean &amp; Enrich</small></h3>
+          <p>Clean • enrich • chunk + metadata</p>
+          <span class="pipeline-arrow-tag">Feeds Stage 6 →</span>
+        </div>
+        <div class="pipeline-stage node-blue">
+          <span class="pipeline-stage-num pill-blue">6 · INDEX</span>
+          <h3>Index <small>· Embeddings</small></h3>
+          <p>Embeddings • vector + keyword</p>
+          <span class="pipeline-arrow-tag">Governed Index Ready</span>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: var(--space-sm);">PII handling outcomes</h3>
+      <p style="margin: 0 0 var(--space-md); color: var(--on-surface-variant);">PII actions are policy-dependent; do not automatically erase every detected value. Select any outcome row below or in the simulator to preview how a record transforms.</p>
+
+      <div class="table-wrap">
+        <table class="carbon-table table-amber" id="piiOutcomesTable">
+          <thead>
+            <tr>
+              <th>Outcome</th>
+              <th>What it means</th>
+              <th>Example / when to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-outcome="allow" onclick="setPiiOutcome('allow')" style="cursor: pointer;">
+              <td><strong>Allow</strong></td>
+              <td>Keep the data inside an approved trusted boundary with access controls.</td>
+              <td>Internal processing explicitly permitted by policy.</td>
+            </tr>
+            <tr data-outcome="mask" onclick="setPiiOutcome('mask')" style="cursor: pointer;">
+              <td><strong>Mask / redact</strong></td>
+              <td>Partially replace or remove sensitive values before indexing, model use, or logging.</td>
+              <td>Email shown as j***@company.com or [EMAIL REDACTED].</td>
+            </tr>
+            <tr data-outcome="tokenize" onclick="setPiiOutcome('tokenize')" style="cursor: pointer;">
+              <td><strong>Tokenize</strong></td>
+              <td>Replace a sensitive identifier with a token; protect any reversible token map separately.</td>
+              <td>Controlled workflows that need later re-identification.</td>
+            </tr>
+            <tr data-outcome="encrypt" onclick="setPiiOutcome('encrypt')" style="cursor: pointer;">
+              <td><strong>Encrypt / restrict</strong></td>
+              <td>Protect the original or keep sensitive documents out of general indexes and model context.</td>
+              <td>Highly sensitive or regulated records.</td>
+            </tr>
+            <tr data-outcome="quarantine" onclick="setPiiOutcome('quarantine')" style="cursor: pointer;">
+              <td><strong>Quarantine</strong></td>
+              <td>Pause automated processing for human review.</td>
+              <td>Low-confidence detection or policy violations.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive PII Outcome Simulator -->
+      <div class="sim-panel" aria-label="Interactive PII Policy Outcome Simulator">
+        <div>
+          <span class="kicker">INTERACTIVE POLICY SIMULATOR · STEP 5</span>
+          <h3 style="margin: var(--space-xs) 0 0;">Test PII Policy-Based Protection on an Ingested Chunk</h3>
+        </div>
+        <div class="sim-controls" role="group" aria-label="Choose PII policy outcome">
+          <button type="button" class="btn btn-compact btn-primary" data-sim-outcome="allow" onclick="setPiiOutcome('allow')">Allow</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-sim-outcome="mask" onclick="setPiiOutcome('mask')">Mask / redact</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-sim-outcome="tokenize" onclick="setPiiOutcome('tokenize')">Tokenize</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-sim-outcome="encrypt" onclick="setPiiOutcome('encrypt')">Encrypt / restrict</button>
+          <button type="button" class="btn btn-compact btn-ghost" data-sim-outcome="quarantine" onclick="setPiiOutcome('quarantine')">Quarantine</button>
+        </div>
+        <div class="sim-grid-2">
+          <div class="sim-output">
+            <span class="label">Extracted Input (Docling Markdown · HR document row)</span>
+            <div class="sim-code">Employee: Jordan Lee | Email: jlee@company.com | SSN: 123-45-6789 | Dept: Finance-EU</div>
+            <span class="label" id="simDetailLabel" style="margin-top:var(--space-xs)">Stored Representation &amp; Audit Record</span>
+            <div class="sim-code" id="simDetailCode"></div>
+          </div>
+          <div class="sim-output">
+            <span class="label">Source Input (Step 3 Extracted Text)</span>
+            <div class="sim-code">Employee Jordan Lee (j.lee@company.com, SSN 123-45-6789) approved Vendor Contract #VC-409.</div>
+          </div>
+          <div class="sim-output">
+            <span class="label" id="simOutcomeLabel">Policy Output (Allow)</span>
+            <div class="sim-code" id="simOutcomeCode">Employee Jordan Lee (j.lee@company.com, SSN 123-45-6789) approved Vendor Contract #VC-409.</div>
+            <div style="font-size: 0.85rem; color: var(--on-surface-variant);" id="simOutcomeNote">Indexed into trusted internal boundary with tenant + document ACL metadata attached.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <h3>Implementation reminders</h3>
+        <p>
+          Store source ID/version, tenant, ACLs, classification, page/section provenance, retention date, and processing version. Use deterministic patterns for structured IDs plus NER/custom recognizers for contextual entities. Test false positives and false negatives on representative, access-controlled data.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 3: Online RAG Execution + Non-Negotiable Runtime Controls -->
+    <section class="content-section" id="online-rag">
+      <div class="section-head">
+        <div>
+          <span class="kicker">SECTION 03 · ONLINE EXECUTION PATH</span>
+          <h2>Online RAG: <strong>query to authorized answer</strong></h2>
+          <p class="section-tagline">Protect Query, Retrieved Context, Model Request, Answer &amp; Telemetry</p>
+          <p class="section-lead">
+            The online path must protect the user query, retrieved context, model request, answer, and telemetry. Before model transmission, inspect both the query and retrieved passages. Scan the generated answer before returning it.
+          </p>
+        </div>
+      </div>
+
+      <div class="pipeline-strip" aria-label="Online RAG Execution 8 Control Points">
+        <div class="pipeline-stage node-blue">
+          <span class="pipeline-stage-num pill-blue">1 · IDENTITY</span>
+          <h3>Identity</h3>
+          <p>Authenticate user + tenant</p>
+          <span class="pipeline-arrow-tag">Step 08 →</span>
+        </div>
+        <div class="pipeline-stage node-red">
+          <span class="pipeline-stage-num pill-red">2 · AUTHORIZE</span>
+          <h3>Authorize</h3>
+          <p>RBAC / ABAC source ACLs</p>
+          <span class="pipeline-arrow-tag">Step 09 →</span>
+        </div>
+        <div class="pipeline-stage node-amber">
+          <span class="pipeline-stage-num pill-amber">3 · QUERY PII</span>
+          <h3>Query PII</h3>
+          <p>Inspect + allow / transform / block</p>
+          <span class="pipeline-arrow-tag">Step 10 →</span>
+        </div>
+        <div class="pipeline-stage node-blue">
+          <span class="pipeline-stage-num pill-blue">4 · RETRIEVE</span>
+          <h3>Retrieve</h3>
+          <p>Hybrid search metadata + ACL filter</p>
+          <span class="pipeline-arrow-tag">Step 11–12 →</span>
+        </div>
+        <div class="pipeline-stage node-amber">
+          <span class="pipeline-stage-num pill-amber">5 · RERANK</span>
+          <h3>Rerank + inspect</h3>
+          <p>Reorder passages minimize context PII</p>
+          <span class="pipeline-arrow-tag">Step 13 →</span>
+        </div>
+        <div class="pipeline-stage node-red">
+          <span class="pipeline-stage-num pill-red">6 · GATEWAY</span>
+          <h3>Model gateway</h3>
+          <p>Route + guardrails approved LLM</p>
+          <span class="pipeline-arrow-tag">Step 14 →</span>
+        </div>
+        <div class="pipeline-stage node-red">
+          <span class="pipeline-stage-num pill-red">7 · OUTPUT</span>
+          <h3>Output checks</h3>
+          <p>Grounding • citations schema • PII scan</p>
+          <span class="pipeline-arrow-tag">Step 15 →</span>
+        </div>
+        <div class="pipeline-stage node-green">
+          <span class="pipeline-stage-num pill-green">8 · RESPOND</span>
+          <h3>Respond</h3>
+          <p>Answer + citations to authorized user</p>
+          <span class="pipeline-arrow-tag">Step 16 Complete</span>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: var(--space-sm);">Non-negotiable runtime controls</h3>
+      <div class="table-wrap">
+        <table class="carbon-table table-red">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Control point</th>
+              <th>What to enforce</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Before retrieval</strong></td>
+              <td>Authenticate; resolve tenant, role, groups and purpose. Apply document ACL filters in the retrieval query itself.</td>
+            </tr>
+            <tr>
+              <td><strong>Before model call</strong></td>
+              <td>Inspect query and retrieved context. Minimize or transform PII according to policy and model-provider approval.</td>
+            </tr>
+            <tr>
+              <td><strong>After model response</strong></td>
+              <td>Validate grounding, citations, output schema, safety, and PII before returning the answer.</td>
+            </tr>
+            <tr>
+              <td><strong>Semantic cache</strong></td>
+              <td>Partition by tenant and permissions; include relevant model/prompt versions; invalidate after document or ACL changes.</td>
+            </tr>
+            <tr>
+              <td><strong>Logs and traces</strong></td>
+              <td>Record request/document IDs and policy outcomes; redact raw prompts, passages, completions and sensitive exceptions.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-danger">
+        <h3>Critical distinction: Authorization is not replaced by masking</h3>
+        <p>
+          Masking protects sensitive values; authorization determines whether a user may access a document at all. Never send unauthorized content to the LLM, even if the PII has been masked.
+        </p>
+        <p>
+          Enforce tenant and document ACLs directly inside the hybrid Vector + BM25 retrieval query (Step 12) and partition the permission-aware Redis semantic cache (Step 11) by tenant and permissions before any passage ever reaches Step 13 Context PII Minimization or Step 14 LLM Gateway.
+        </p>
+      </div>
+
+      <!-- Interactive Runtime Authorization vs Masking Boundary Tester -->
+      <div class="sim-panel sim-red" aria-label="Runtime Authorization vs Masking Boundary Tester">
+        <div>
+          <span class="kicker">NON-NEGOTIABLE BOUNDARY TESTER · STEPS 9–15</span>
+          <h3 style="margin: var(--space-xs) 0 0;">Verify Runtime Authorization vs. Context Masking Enforcement</h3>
+        </div>
+        <div class="sim-controls">
+          <div class="field-group">
+            <label for="authSelect">User Document ACL (Step 09 &amp; 12)</label>
+            <select id="authSelect" class="carbon-select" onchange="evaluateBoundary()">
+              <option value="authorized">Authorized: Tenant + Document ACL Match</option>
+              <option value="unauthorized">Unauthorized: Missing Document ACL</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="maskSelect">PII Context Policy (Step 13)</label>
+            <select id="maskSelect" class="carbon-select" onchange="evaluateBoundary()">
+              <option value="masked">Mask / Minimize Sensitive PII Before LLM</option>
+              <option value="unmasked">Raw PII Allowed (Trusted Boundary)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-output" id="boundaryOutput">
+          <span class="label" id="boundaryStatusBadge">EXECUTION PERMITTED · MASKED CONTEXT</span>
+          <div class="sim-code" id="boundaryTrace">Step 09 AuthZ PASS → Step 12 ACL filter returns 4 chunks → Step 13 masks PII → Step 14 LiteLLM + NeMo Guardrails → Step 15 Grounding + PII scan PASS → Step 16 Answer + Citations</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Tools by Layer (All 21 Layers) -->
+    <section class="content-section" id="tools-matrix">
+      <div class="section-head">
+        <div>
+          <span class="kicker">SECTION 04 · CAPABILITY STACK MATRIX</span>
+          <h2>Tools by layer: <strong>primary choice and alternatives</strong></h2>
+          <p class="section-tagline">21 Architecture Layers: Capability First, Vendor Second</p>
+          <p class="section-lead">
+            The capability is what matters; the named product is a choice. Pick one option per need rather than deploying every alternative.
+          </p>
+        </div>
+      </div>
+
+      <div class="sim-controls" style="margin-bottom: var(--space-md);">
+        <div class="field-group">
+          <label for="toolSearch">Filter layers, primary tools, or alternatives</label>
+          <input type="text" id="toolSearch" class="carbon-input" placeholder="e.g., Docling, Presidio, LangGraph, LiteLLM, Ragas, pgvector" oninput="filterToolsTable()">
+        </div>
+        <div class="field-group" style="max-width: 280px;">
+          <label for="layerColorFilter">Filter by architecture color layer</label>
+          <select id="layerColorFilter" class="carbon-select" onchange="filterToolsTable()">
+            <option value="all">All Layers (21)</option>
+            <option value="blue">Blue · Data / retrieval</option>
+            <option value="green">Green · Core / primary</option>
+            <option value="amber">Amber · PII / policy checks</option>
+            <option value="purple">Purple · Orchestration / platform</option>
+            <option value="red">Red · Security / validation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="carbon-table" id="toolsMatrixTable">
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Color Key</th>
+              <th>Primary practical choice</th>
+              <th>Alternatives</th>
+            </tr>
+          </thead>
+          <tbody id="toolsMatrixBody"></tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <h3>Cohere distinction</h3>
+        <p>
+          <strong>Cohere Embed</strong> generates vector embeddings. <strong>Cohere Rerank</strong> reorders retrieved candidates by relevance. Embedding alternatives: OpenAI, BGE, Voyage. Reranking alternatives: BGE Reranker, Jina, Voyage Rerank.
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 5: Production Readiness Checklist (Interactive + Persistent) -->
+    <section class="content-section" id="readiness-checklist">
+      <div class="section-head">
+        <div>
+          <span class="kicker">SECTION 05 · OPERATIONAL SIGN-OFF</span>
+          <h2>Production <strong>readiness checklist</strong></h2>
+          <p class="section-tagline">Verify Every Ingestion, Retrieval, Security &amp; Reliability Control</p>
+          <p class="section-lead">
+            Track readiness across all four engineering domains. Progress saves automatically in your notebook session.
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <span class="status-pill" id="checklistProgressPill">0 / 18 Verified</span>
+          <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="readinessBar"></div></div>
+          <button type="button" class="btn btn-compact btn-ghost" id="btnResetChecklist" onclick="resetChecklist(this)">Reset Checklist</button>
+        </div>
+      </div>
+
+      <div class="card-grid" id="checklistGrid"></div>
+    </section>
+
+    <!-- Section 6: Architecture Principles to Remember -->
+    <section class="content-section" id="principles">
+      <div class="section-head">
+        <div>
+          <span class="kicker">SECTION 06 · DESIGN DOCTRINE</span>
+          <h2>Architecture <strong>principles to remember</strong></h2>
+          <p class="section-tagline">Five Non-Negotiable Design Principles</p>
+        </div>
+      </div>
+
+      <div class="principles-grid">
+        <article class="principle-card node-green">
+          <span class="label">PRINCIPLE 01</span>
+          <h3>Capabilities, not vendor names</h3>
+          <p>Document extraction, secure handling, authorization-aware retrieval, model governance, evaluation, observability and reliable deployment are the core requirements.</p>
+        </article>
+        <article class="principle-card node-amber">
+          <span class="label">PRINCIPLE 02</span>
+          <h3>PII lifecycle</h3>
+          <p>Detect → classify → decide policy → transform/restrict → audit, at ingestion and runtime boundaries.</p>
+        </article>
+        <article class="principle-card node-red">
+          <span class="label">PRINCIPLE 03</span>
+          <h3>Masking is not authorization</h3>
+          <p>Never return or send content the caller is not allowed to access.</p>
+        </article>
+        <article class="principle-card node-blue">
+          <span class="label">PRINCIPLE 04</span>
+          <h3>Start simple and scale from evidence</h3>
+          <p>PostgreSQL + pgvector can be a strong starting point; add specialist infrastructure when measured needs justify it.</p>
+        </article>
+        <article class="principle-card node-purple">
+          <span class="label">PRINCIPLE 05</span>
+          <h3>Evaluate continuously</h3>
+          <p>Combine automated metrics, a curated golden dataset, security tests and human review.</p>
+        </article>
+      </div>
+    </section>
+
+    <footer>
+      <span>Capabilities over vendors • Policy-driven PII lifecycle • Authorization before masking</span>
+      <span>Color Legend: Blue (Data / Retrieval) • Green (Core / Primary) • Amber (PII / Policy) • Purple (Orchestration / Platform) • Red (Security / Validation).</span>
+    </footer>
+  </div>
+
+  <!-- Tool & Step Detail Modal Popup -->
+  <div class="modal-backdrop" id="toolModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="handleBackdropClick(event)">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; margin-bottom: var(--space-xs);">
+            <span class="step-layer-pill pill-blue" id="modalLayerPill">BLUE · DATA / RETRIEVAL</span>
+            <span class="label" id="modalLaneLabel">01 INGESTION &amp; INDEXING</span>
+          </div>
+          <h2 id="modalTitle" style="margin: 0; font-size: 1.35rem; font-weight: 600;">Step Detail</h2>
+        </div>
+        <button type="button" class="btn btn-compact btn-ghost" onclick="closeToolPopup()" aria-label="Close detail popup">Close</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <span class="label">Primary Capability &amp; Tool Choice</span>
+          <p id="modalPrimary" style="margin: var(--space-xs) 0 0; font-weight: 600; font-size: 1.05rem;"></p>
+        </div>
+        <div>
+          <span class="label">Vendor &amp; Open-Source Alternatives</span>
+          <div class="alt-tag-list" id="modalAlternatives" style="margin-top: var(--space-xs);"></div>
+        </div>
+        <div class="step-spec-box">
+          <div class="step-spec-row">
+            <span class="step-spec-key">Inbound</span>
+            <span id="modalInbound"></span>
+          </div>
+          <div class="step-spec-row">
+            <span class="step-spec-key">Outbound</span>
+            <span id="modalOutbound"></span>
+          </div>
+          <div class="step-spec-row">
+            <span class="step-spec-key">PII &amp; ACL Rule</span>
+            <span id="modalRule"></span>
+          </div>
+        </div>
+        <p id="modalSummary" style="margin: 0; font-size: 0.95rem;"></p>
+        <div class="payload-well" id="modalPayloadWell">
+          <span class="payload-label" id="modalPayloadLabel">Data &amp; PII State at This Boundary</span>
+          <code id="modalPayload"></code>
+        </div>
+        <p id="modalNotes" style="margin: 0; color: var(--on-surface-variant); font-size: 0.92rem;"></p>
+      </div>
+      <div class="modal-footer">
+        <div style="display: flex; gap: var(--space-xs);">
+          <button type="button" class="btn btn-compact btn-ghost" id="modalPrevBtn" onclick="navigateModal(-1)">Prev Node</button>
+          <button type="button" class="btn btn-compact btn-ghost" id="modalNextBtn" onclick="navigateModal(1)">Next Node</button>
+        </div>
+        <button type="button" class="btn btn-compact btn-primary" id="modalSyncScrollBtn" onclick="syncScrollToModalNode()">Scroll Narrative to Step</button>
+      </div>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // Complete dataset for all 18 scrollytelling beats and popup nodes
+    const NODES = {
+      overview: {
+        id: 'overview',
+        beatIndex: 0,
+        badge: `OVERVIEW`,
+        lane: `ALL THREE LANES`,
+        layer: `blue`,
+        layerLabel: `BLUE · END-TO-END SYSTEM`,
+        title: `End-to-End 16-Step Production RAG Architecture`,
+        primary: `3 Connected Lanes: 01 Ingestion & Indexing (Steps 1–7) • 02 Online RAG Execution (Steps 8–16) • 03 Platform & Governance`,
+        alternatives: [`Docling`, `Presidio`, `LangGraph`, `Redis`, `pgvector`, `Cohere Rerank`, `LiteLLM`, `NeMo Guardrails`, `Ragas`, `OpenTelemetry`],
+        inbound: `Enterprise documents (Step 1) + Authenticated user queries (Step 8)`,
+        outbound: `Governed searchable index (Step 7 ➔ 12) + Grounded, authorized response (Step 16)`,
+        rule: `Core = capability, not a mandatory vendor. PII handling is policy-driven. Authorization is separate from masking.`,
+        notes: `Documents become governed searchable knowledge in Lane 01, feeding Hybrid Retrieval in Lane 02 where questions become grounded, authorized answers while shared platform, security, and evaluation controls operate across both paths.`
+      },
+      '1': {
+        id: '1',
+        beatIndex: 1,
+        badge: `STEP 01`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `blue`,
+        layerLabel: `BLUE · DATA / RETRIEVAL`,
+        title: `1. Data Sources`,
+        primary: `PDF • DOCX • PPT • HTML • SharePoint • S3 • Blob • Snowflake • SQL`,
+        alternatives: [`Connectors / APIs`, `PostgreSQL + S3 / Azure Blob (Registry + original storage)`, `Azure SQL / MySQL / DynamoDB`, `GCS / MinIO`],
+        inbound: `Enterprise repositories, object stores, databases, and document feeds`,
+        outbound: `Step 02 (Ingestion + Extraction via Docling)`,
+        rule: `Preserve the original securely where required; carry source ID/version, tenant, ACLs, classification, and retention metadata forward.`,
+        notes: `Batch and event-driven ingestion starts with idempotent source registration, duplicate detection, and document versioning before parsing.`
+      },
+      '2': {
+        id: '2',
+        beatIndex: 2,
+        badge: `STEP 02`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `green`,
+        layerLabel: `GREEN · CORE / PRIMARY`,
+        title: `2. Ingestion + Extraction`,
+        primary: `Docling`,
+        alternatives: [`Unstructured.io`, `LlamaParse`, `Apache Tika`],
+        inbound: `Step 01 (Data Sources)`,
+        outbound: `Step 03 (OCR + Table Extraction)`,
+        rule: `Idempotent ingestion, document versioning, retries, and dead-letter handling (PII-safe dead-letter payloads).`,
+        notes: `Docling extracts structured text, headings, and reading order from heterogeneous enterprise file formats while preserving provenance.`
+      },
+      '3': {
+        id: '3',
+        beatIndex: 3,
+        badge: `STEP 03`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `green`,
+        layerLabel: `GREEN · CORE / PRIMARY`,
+        title: `3. OCR + Table Extraction`,
+        primary: `Layout, tables, scans and images`,
+        alternatives: [`Azure Document Intelligence`, `AWS Textract`, `Google Document AI`, `Tesseract`],
+        inbound: `Step 02 (Ingestion + Extraction)`,
+        outbound: `Step 04 (PII Detection + Classification)`,
+        rule: `Run OCR/extraction quality checks and preserve page and section provenance for downstream citations.`,
+        notes: `Handles scanned PDFs, embedded images, and complex multi-column tables so structured facts survive intact into chunking and PII inspection.`
+      },
+      '4': {
+        id: '4',
+        beatIndex: 4,
+        badge: `STEP 04`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `amber`,
+        layerLabel: `AMBER · PII / POLICY CHECKS`,
+        title: `4. PII Detection + Classification`,
+        primary: `Presidio + custom recognizers`,
+        alternatives: [`Azure AI Language`, `AWS Comprehend`, `Google Sensitive Data Protection`, `Private AI`, `spaCy`, `GLiNER`],
+        inbound: `Step 03 (OCR + Table Extraction)`,
+        outbound: `Step 05 (Policy-Based Protection)`,
+        rule: `Use deterministic patterns for structured IDs plus NER/custom recognizers for contextual entities. Test false positives and false negatives on representative, access-controlled data.`,
+        notes: `Identifies and classifies sensitive entities before any chunk enters search indexes or embedding models.`
+      },
+      '5': {
+        id: '5',
+        beatIndex: 5,
+        badge: `STEP 05`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `amber`,
+        layerLabel: `AMBER · PII / POLICY CHECKS`,
+        title: `5. Policy-Based Protection`,
+        primary: `Allow • mask • redact • tokenize • encrypt`,
+        alternatives: [`Restrict / quarantine`, `Secure original copy (encrypted vault)`],
+        inbound: `Step 04 (PII Detection + Classification)`,
+        outbound: `Step 06 (Clean + Chunk + Enrich) — only policy-approved representation advances`,
+        rule: `PII actions are policy-dependent; do not automatically erase every detected value. Quarantine low-confidence detections or policy violations for human review.`,
+        notes: `Separates raw original storage from the governed searchable representation using Allow, Mask/Redact, Tokenize, Encrypt/Restrict, or Quarantine outcomes.`
+      },
+      '6': {
+        id: '6',
+        beatIndex: 6,
+        badge: `STEP 06`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `green`,
+        layerLabel: `GREEN · CORE / PRIMARY`,
+        title: `6. Clean + Chunk + Enrich`,
+        primary: `Docling HybridChunker`,
+        alternatives: [`LangChain splitters`, `LlamaIndex parsers`, `spaCy`, `Custom semantic chunking`],
+        inbound: `Step 05 (Policy-Based Protection)`,
+        outbound: `Step 07 (Embed + Index)`,
+        rule: `Store source ID/version, tenant, ACLs, classification, page/section provenance, retention date, and processing version on every chunk.`,
+        notes: `Structure-aware chunking aligns segments with document sections and attaches mandatory access control and lineage metadata.`
+      },
+      '7': {
+        id: '7',
+        beatIndex: 7,
+        badge: `STEP 07`,
+        lane: `01 INGESTION & INDEXING`,
+        layer: `blue`,
+        layerLabel: `BLUE · DATA / RETRIEVAL`,
+        title: `7. Embed + Index`,
+        primary: `Selected embedding model + vector/keyword indexes`,
+        alternatives: [`OpenAI`, `Cohere Embed`, `BGE`, `Voyage`, `Sentence Transformers`, `pgvector (PostgreSQL-first)`, `Qdrant`, `Pinecone`, `Weaviate`, `Milvus`, `Chroma`, `OpenSearch`, `PostgreSQL FTS`, `Elasticsearch`, `Azure AI Search`, `Vespa`],
+        inbound: `Step 06 (Clean + Chunk + Enrich)`,
+        outbound: `Cross-lane feed ➔ Step 12 (Hybrid Retrieval + Filters)`,
+        rule: `Re-index when parser, chunker, embedding model, or data policy changes. Note: Cohere Embed generates vector embeddings; Cohere Rerank (Step 13) reorders candidates.`,
+        notes: `PostgreSQL + pgvector is a strong starting point; add specialist vector or keyword engines when measured scale or latency needs justify it.`
+      },
+      '8': {
+        id: '8',
+        beatIndex: 8,
+        badge: `STEP 08`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `blue`,
+        layerLabel: `BLUE · DATA / RETRIEVAL`,
+        title: `8. User + API + Identity`,
+        primary: `FastAPI • API Gateway • OAuth/OIDC`,
+        alternatives: [`Kong`, `Cloud API gateways`, `Flask / Django`],
+        inbound: `Authenticated caller request`,
+        outbound: `Step 09 (Authentication + Authorization)`,
+        rule: `Enforce TLS in transit and establish verified caller identity tokens at the API perimeter.`,
+        notes: `Entry point for enterprise chat, search, and API consumers carrying OAuth/OIDC identity claims.`
+      },
+      '9': {
+        id: '9',
+        beatIndex: 9,
+        badge: `STEP 09`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `red`,
+        layerLabel: `RED · SECURITY / VALIDATION`,
+        title: `9. Authentication + Authorization`,
+        primary: `RBAC / ABAC • tenant + document ACLs`,
+        alternatives: [`Entra ID`, `Okta`, `Cognito`, `Keycloak`, `OPA`],
+        inbound: `Step 08 (User + API + Identity)`,
+        outbound: `Step 10 (Query PII + Policy Check)`,
+        rule: `Before retrieval: authenticate; resolve tenant, role, groups and purpose. Authorization is separate from masking — never send unauthorized content to the LLM even if masked.`,
+        notes: `Computes exact tenant and document ACL entitlements that constrain both the semantic cache and the retrieval query.`
+      },
+      '10': {
+        id: '10',
+        beatIndex: 10,
+        badge: `STEP 10`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `amber`,
+        layerLabel: `AMBER · PII / POLICY CHECKS`,
+        title: `10. Query PII + Policy Check`,
+        primary: `Detect → allow / transform / block`,
+        alternatives: [`Presidio`, `Cloud DLP`, `Custom rules`],
+        inbound: `Step 09 (Authentication + Authorization)`,
+        outbound: `Step 11 (RAG Orchestration + Cache)`,
+        rule: `Inspect incoming user prompt for sensitive PII or policy violations before caching, retrieval, or logging.`,
+        notes: `Applies policy rules to transform or block disallowed sensitive identifiers in the query before downstream processing.`
+      },
+      '11': {
+        id: '11',
+        beatIndex: 11,
+        badge: `STEP 11`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `purple`,
+        layerLabel: `PURPLE · ORCHESTRATION / PLATFORM`,
+        title: `11. RAG Orchestration + Cache`,
+        primary: `LangGraph • permission-aware Redis cache`,
+        alternatives: [`LangChain`, `LlamaIndex workflows`, `Custom Python`, `RedisVL`, `GPTCache`, `Provider-native caching`],
+        inbound: `Step 10 (Query PII + Policy Check)`,
+        outbound: `Step 12 (Hybrid Retrieval + Filters) or ACL-partitioned Cache Hit ⇢ Step 16`,
+        rule: `Semantic cache must partition by tenant and permissions, include relevant model/prompt versions, and invalidate after document or ACL changes.`,
+        notes: `Coordinates stateful RAG branching, query rewriting, permission-scoped cache lookups, and circuit breakers.`
+      },
+      '12': {
+        id: '12',
+        beatIndex: 12,
+        badge: `STEP 12`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `blue`,
+        layerLabel: `BLUE · DATA / RETRIEVAL`,
+        title: `12. Hybrid Retrieval + Filters`,
+        primary: `Vector + BM25 • metadata + ACL filters`,
+        alternatives: [`pgvector`, `OpenSearch`, `Elasticsearch`, `Azure AI Search`, `PostgreSQL FTS`, `Vespa`],
+        inbound: `Step 11 (Orchestration) + Step 07 (Governed Index)`,
+        outbound: `Step 13 (Rerank + Context PII Check)`,
+        rule: `Apply document ACL filters in the retrieval query itself. Never retrieve or pass unauthorized chunks downstream.`,
+        notes: `Combines dense semantic similarity with sparse BM25 keyword precision while enforcing tenant, classification, and document ACLs natively.`
+      },
+      '13': {
+        id: '13',
+        beatIndex: 13,
+        badge: `STEP 13`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `amber`,
+        layerLabel: `AMBER · PII / POLICY CHECKS`,
+        title: `13. Rerank + Context PII Check`,
+        primary: `Rerank candidates; minimize sensitive context`,
+        alternatives: [`Cohere Rerank`, `BGE Reranker`, `Jina Reranker`, `Voyage Rerank`, `Cross-encoder`],
+        inbound: `Step 12 (Hybrid Retrieval + Filters)`,
+        outbound: `Step 14 (LLM Gateway + Firewall)`,
+        rule: `Before model call: inspect query and retrieved context. Minimize or transform PII according to policy and model-provider approval.`,
+        notes: `Cohere Rerank reorders retrieved candidates by relevance (distinct from Cohere Embed in Step 7). Context inspection strips unnecessary PII and defends against prompt injection in retrieved docs.`
+      },
+      '14': {
+        id: '14',
+        beatIndex: 14,
+        badge: `STEP 14`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `red`,
+        layerLabel: `RED · SECURITY / VALIDATION`,
+        title: `14. LLM Gateway + Firewall`,
+        primary: `Route, budget, fallback + guardrails`,
+        alternatives: [`LiteLLM`, `Portkey`, `Kong AI Gateway`, `Cloudflare AI Gateway`, `NeMo Guardrails`, `Guardrails AI`, `Lakera Guard`, `Cloud guardrails`],
+        inbound: `Step 13 (Rerank + Context PII Check)`,
+        outbound: `Step 15 (Model + Output Validation)`,
+        rule: `Enforce timeouts, retries with backoff, circuit breakers, rate limits, vendor approval, and prompt-injection firewalls.`,
+        notes: `Centralizes model routing, token budgets, provider fallbacks, and input/output policy guardrails.`
+      },
+      '15': {
+        id: '15',
+        beatIndex: 15,
+        badge: `STEP 15`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `red`,
+        layerLabel: `RED · SECURITY / VALIDATION`,
+        title: `15. Model + Output Validation`,
+        primary: `Grounding • citations • schema • output PII scan`,
+        alternatives: [`OpenAI`, `Azure OpenAI`, `AWS Bedrock`, `Google Vertex`, `Private models`],
+        inbound: `Step 14 (LLM Gateway + Firewall)`,
+        outbound: `Step 16 (Response + Citations to Authorized User)`,
+        rule: `After model response: validate grounding, citations, output schema, safety, and PII before returning the answer.`,
+        notes: `Prevents hallucinated claims, malformed JSON/schemas, and accidental PII leakage in generated completions.`
+      },
+      '16': {
+        id: '16',
+        beatIndex: 16,
+        badge: `STEP 16`,
+        lane: `02 ONLINE RAG EXECUTION`,
+        layer: `green`,
+        layerLabel: `GREEN · CORE / PRIMARY`,
+        title: `16. Response + Citations to Authorized User`,
+        primary: `Answer + citations to authorized user`,
+        alternatives: [`Grounded answer with page/section provenance`, `Redacted audit log emission`],
+        inbound: `Step 15 (Model + Output Validation) + Cache Hit from Step 11`,
+        outbound: `End user + PII-safe logs & traces`,
+        rule: `Return only verified, grounded answers with provenance citations; redact raw prompts, passages, and completions in logs and traces.`,
+        notes: `Completes the authorized online loop while preserving full traceability from response citation back to source version and ACL.`
+      },
+      platform: {
+        id: 'platform',
+        beatIndex: 17,
+        badge: `LANE 03`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `purple`,
+        layerLabel: `PURPLE / AMBER / RED · SHARED CONTROLS`,
+        title: `Platform, Governance & PII-Safe Operations`,
+        primary: `Security & Key Mgmt • Data Governance • Background Processing • Observability • Ragas Eval • Deployment • PII-Safe Ops`,
+        alternatives: [`Vault / KMS`, `Celery + Redis / Kafka`, `Prefect / Airflow`, `OpenTelemetry + Langfuse`, `Ragas / DeepEval / Promptfoo`, `Prometheus + Grafana + Loki`, `Docker / K8s / Terraform`],
+        inbound: `Telemetry, audit events, and job queues from Lanes 01 & 02`,
+        outbound: `Keys, policies, CI/CD, and safety gates governing all 16 steps`,
+        rule: `Redact logs, traces, cache, queues and errors • restrict access + retention. Evaluate continuously with golden datasets and red-team tests.`,
+        notes: `Shared cross-cutting controls keep both offline ingestion and online RAG compliant, observable, resilient, and continuously evaluated.`
+      },
+      security: {
+        id: 'security',
+        beatIndex: 17,
+        badge: `SEC`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `red`,
+        layerLabel: `RED · SECURITY / VALIDATION`,
+        title: `Security & Key Management`,
+        primary: `TLS • encryption at rest • KMS • Key Vault • Vault • secrets rotation`,
+        alternatives: [`HashiCorp Vault`, `AWS Secrets Manager`, `Azure Key Vault`, `GCP Secret Manager`, `Cloud KMS`],
+        inbound: `All APIs, document stores, token maps, and model gateways`,
+        outbound: `Encrypted transport, key rotation, and isolated token vaults`,
+        rule: `TLS in transit; encryption at rest; managed secrets and key rotation; least privilege and tenant isolation.`,
+        notes: `Protects reversible PII token maps separately from search indexes and secures credentials across all services.`
+      },
+      gov: {
+        id: 'gov',
+        beatIndex: 17,
+        badge: `GOV`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `amber`,
+        layerLabel: `AMBER · PII / POLICY CHECKS`,
+        title: `Data Governance`,
+        primary: `Classification • residency • retention • deletion • lineage • audit`,
+        alternatives: [`Data catalogs`, `Policy-as-code registries`, `Legal hold & deletion workflows`],
+        inbound: `Step 01–07 Metadata & Step 09–16 Audit Events`,
+        outbound: `Retention enforcement, residency boundaries, and lineage trails`,
+        rule: `Enforce data residency, retention, deletion, legal hold, vendor approval, and full audit lineage.`,
+        notes: `Ensures deleted or expired documents are purged from originals, chunks, vector/keyword indexes, and semantic caches.`
+      },
+      bg: {
+        id: 'bg',
+        beatIndex: 17,
+        badge: `JOB`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `purple`,
+        layerLabel: `PURPLE · ORCHESTRATION / PLATFORM`,
+        title: `Background Processing`,
+        primary: `Celery + Redis • RabbitMQ • Kafka • RQ / Dramatiq • Prefect / Airflow`,
+        alternatives: [`Dagster`, `Temporal`, `Step Functions`, `Azure Data Factory`, `Cloud queues`],
+        inbound: `Document ingestion webhooks, batch schedules, and re-index jobs`,
+        outbound: `Steps 02–07 asynchronous pipeline execution`,
+        rule: `PII-safe queues and dead-letter payloads; idempotent retries and backpressure monitoring.`,
+        notes: `Decouples heavy OCR, Docling parsing, Presidio scanning, and batch embedding from synchronous user latency.`
+      },
+      obs: {
+        id: 'obs',
+        beatIndex: 17,
+        badge: `OBS`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `purple`,
+        layerLabel: `PURPLE · ORCHESTRATION / PLATFORM`,
+        title: `Observability + Evaluation`,
+        primary: `OpenTelemetry • Langfuse / LangSmith / Phoenix • Prometheus / Grafana`,
+        alternatives: [`Arize Phoenix`, `Loki`, `ELK / OpenSearch`, `Datadog`, `New Relic`, `Cloud monitoring`],
+        inbound: `Spans, token counts, latency metrics, cache hit rates, and policy outcomes`,
+        outbound: `Dashboards, alerting, and latency/error SLOs`,
+        rule: `Record request/document IDs and policy outcomes; redact raw prompts, passages, completions, and sensitive exceptions.`,
+        notes: `Tracks ingestion lag, queue depth, retrieval latency, model latency, token cost, cache hit rate, and error rates.`
+      },
+      eval: {
+        id: 'eval',
+        beatIndex: 17,
+        badge: `QA`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `purple`,
+        layerLabel: `PURPLE · ORCHESTRATION / PLATFORM`,
+        title: `RAG Quality + Safety Tests`,
+        primary: `Ragas • DeepEval • TruLens • Promptfoo • golden datasets • red-team tests`,
+        alternatives: [`Custom evaluation suites`, `CI/CD regression gates`],
+        inbound: `Golden evaluation datasets + anonymized/synthetic PII-safe test suites`,
+        outbound: `Release gates for prompts, models, chunkers, embeddings, and rerankers`,
+        rule: `PII-safe evaluation datasets; regression tests for prompts, models, chunkers, embeddings, and rerankers plus red-team prompt-injection tests.`,
+        notes: `Combines automated RAG metrics with curated golden datasets, security adversarial tests, and human review.`
+      },
+      deploy: {
+        id: 'deploy',
+        beatIndex: 17,
+        badge: `OPS`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `purple`,
+        layerLabel: `PURPLE · ORCHESTRATION / PLATFORM`,
+        title: `Deployment + Delivery`,
+        primary: `Docker • Kubernetes / ECS / AKS / GKE • CI/CD • Terraform • autoscaling`,
+        alternatives: [`GitHub Actions`, `Azure DevOps`, `GitLab CI`, `Pulumi`],
+        inbound: `Versioned containers, IaC modules, and evaluation release gates`,
+        outbound: `Autoscaled API, worker, and vector infrastructure`,
+        rule: `Load tests, backups, disaster recovery, rollback, and incident response readiness.`,
+        notes: `Delivers reproducible, autoscaling infrastructure across environments with automated CI/CD verification.`
+      },
+      piisafe: {
+        id: 'piisafe',
+        beatIndex: 17,
+        badge: `PII`,
+        lane: `03 PLATFORM & GOVERNANCE`,
+        layer: `red`,
+        layerLabel: `RED · SECURITY / VALIDATION`,
+        title: `PII-Safe Operations`,
+        primary: `Redact logs, traces, cache, queues and errors • restrict access + retention`,
+        alternatives: [`Structured telemetry scrubbers`, `Short-TTL encrypted trace buckets`],
+        inbound: `All operational telemetry across Lanes 01 & 02`,
+        outbound: `Sanitized observability, queues, and dead-letter stores`,
+        rule: `PII-safe logs, traces, caches, queues, dead-letter payloads, and evaluation datasets.`,
+        notes: `Prevents sensitive user queries or document passages from leaking out-of-band into operational logs, stack traces, or cache keys.`
+      }
+    };
+
+    const BEATS = [
+      { nodeId: 'overview', activeNodes: ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16'], activeEdges: ['e1-2','e2-3','e3-4','e4-5','e5-6','e6-7','e7-12','e8-9','e9-10','e10-11','e11-12','e12-13','e13-14','e14-15','e15-16'] },
+      { nodeId: '1', activeNodes: ['1'], activeEdges: ['e1-2'] },
+      { nodeId: '2', activeNodes: ['2'], activeEdges: ['e1-2','e2-3'] },
+      { nodeId: '3', activeNodes: ['3'], activeEdges: ['e2-3','e3-4'] },
+      { nodeId: '4', activeNodes: ['4'], activeEdges: ['e3-4','e4-5'] },
+      { nodeId: '5', activeNodes: ['5'], activeEdges: ['e4-5','e5-6'] },
+      { nodeId: '6', activeNodes: ['6'], activeEdges: ['e5-6','e6-7'] },
+      { nodeId: '7', activeNodes: ['7','12'], activeEdges: ['e6-7','e7-12'] },
+      { nodeId: '8', activeNodes: ['8'], activeEdges: ['e8-9'] },
+      { nodeId: '9', activeNodes: ['9'], activeEdges: ['e8-9','e9-10'] },
+      { nodeId: '10', activeNodes: ['10'], activeEdges: ['e9-10','e10-11'] },
+      { nodeId: '11', activeNodes: ['11'], activeEdges: ['e10-11','e11-12','e11-16'] },
+      { nodeId: '12', activeNodes: ['12','7'], activeEdges: ['e11-12','e7-12','e12-13'] },
+      { nodeId: '13', activeNodes: ['13'], activeEdges: ['e12-13','e13-14'] },
+      { nodeId: '14', activeNodes: ['14'], activeEdges: ['e13-14','e14-15'] },
+      { nodeId: '15', activeNodes: ['15'], activeEdges: ['e14-15','e15-16'] },
+      { nodeId: '16', activeNodes: ['16'], activeEdges: ['e15-16','e11-16'] },
+      { nodeId: 'platform', activeNodes: ['security','gov','bg','obs','eval','deploy','piisafe'], activeEdges: ['eg-1','eg-2','eg-3','eg-4','eg-5','eg-6'] }
+    ];
+
+    const TOOLS_MATRIX = [
+      { layer: `Extraction / OCR`, color: `green`, colorName: `Green · Core`, primary: `Docling`, alts: `Unstructured.io / LlamaParse / Apache Tika / Azure Document Intelligence / AWS Textract / Google Document AI`, stepId: `2` },
+      { layer: `Registry + original storage`, color: `blue`, colorName: `Blue · Data`, primary: `PostgreSQL + S3 / Azure Blob`, alts: `Azure SQL / MySQL / DynamoDB; GCS / MinIO`, stepId: `1` },
+      { layer: `Background jobs`, color: `purple`, colorName: `Purple · Platform`, primary: `Celery + Redis`, alts: `RQ / Dramatiq / RabbitMQ / Kafka / cloud queues`, stepId: `bg` },
+      { layer: `Workflow orchestration`, color: `purple`, colorName: `Purple · Platform`, primary: `Prefect or Airflow`, alts: `Dagster / Temporal / Step Functions / Azure Data Factory`, stepId: `bg` },
+      { layer: `Cleaning + chunking`, color: `green`, colorName: `Green · Core`, primary: `Docling HybridChunker`, alts: `LangChain splitters / LlamaIndex parsers / semantic chunking`, stepId: `6` },
+      { layer: `PII detection`, color: `amber`, colorName: `Amber · PII`, primary: `Presidio + custom recognizers`, alts: `Azure AI Language / AWS Comprehend / Google Sensitive Data Protection / Private AI / spaCy / GLiNER`, stepId: `4` },
+      { layer: `Embeddings`, color: `blue`, colorName: `Blue · Retrieval`, primary: `Choose one versioned model`, alts: `OpenAI / Cohere Embed / BGE / Voyage / Sentence Transformers`, stepId: `7` },
+      { layer: `Vector database`, color: `blue`, colorName: `Blue · Retrieval`, primary: `pgvector (PostgreSQL-first)`, alts: `Qdrant / Pinecone / Weaviate / Milvus / Chroma`, stepId: `7` },
+      { layer: `Keyword / hybrid search`, color: `blue`, colorName: `Blue · Retrieval`, primary: `PostgreSQL FTS or OpenSearch`, alts: `Elasticsearch / Azure AI Search / Vespa`, stepId: `12` },
+      { layer: `Reranking`, color: `amber`, colorName: `Amber · Context`, primary: `Cohere Rerank`, alts: `BGE Reranker / Jina Reranker / Voyage Rerank / cross-encoder`, stepId: `13` },
+      { layer: `Semantic cache`, color: `purple`, colorName: `Purple · Orch`, primary: `Redis / RedisVL`, alts: `GPTCache / provider-native caching`, stepId: `11` },
+      { layer: `LLM gateway`, color: `red`, colorName: `Red · Security`, primary: `LiteLLM`, alts: `Portkey / Kong AI Gateway / Cloudflare AI Gateway / provider-native gateway`, stepId: `14` },
+      { layer: `Firewall / guardrails`, color: `red`, colorName: `Red · Security`, primary: `NeMo Guardrails or Guardrails AI`, alts: `Lakera Guard / cloud guardrails / custom policy checks`, stepId: `14` },
+      { layer: `RAG orchestration`, color: `purple`, colorName: `Purple · Orch`, primary: `LangGraph`, alts: `LangChain / LlamaIndex workflows / custom Python`, stepId: `11` },
+      { layer: `Auth + policy`, color: `red`, colorName: `Red · Security`, primary: `OIDC/OAuth + RBAC/ABAC`, alts: `Entra ID / Okta / Cognito / Keycloak; OPA`, stepId: `9` },
+      { layer: `Observability`, color: `purple`, colorName: `Purple · Platform`, primary: `OpenTelemetry + Langfuse`, alts: `LangSmith / Arize Phoenix / Datadog / New Relic`, stepId: `obs` },
+      { layer: `RAG evaluation`, color: `purple`, colorName: `Purple · Platform`, primary: `Ragas + golden dataset`, alts: `DeepEval / TruLens / Promptfoo / custom tests`, stepId: `eval` },
+      { layer: `Metrics + dashboards`, color: `purple`, colorName: `Purple · Platform`, primary: `Prometheus + Grafana + Loki`, alts: `ELK/OpenSearch / Datadog / cloud monitoring`, stepId: `obs` },
+      { layer: `Serving + deployment`, color: `purple`, colorName: `Purple · Platform`, primary: `FastAPI + Docker`, alts: `Flask / Django; Kubernetes / ECS / AKS / GKE`, stepId: `deploy` },
+      { layer: `CI/CD + infrastructure`, color: `purple`, colorName: `Purple · Platform`, primary: `GitHub Actions + Terraform`, alts: `Azure DevOps / GitLab CI / Pulumi`, stepId: `deploy` },
+      { layer: `Secrets + keys`, color: `red`, colorName: `Red · Security`, primary: `Cloud secret manager + KMS`, alts: `HashiCorp Vault / AWS Secrets Manager / Azure Key Vault / GCP Secret Manager`, stepId: `security` }
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        title: `Data + ingestion`,
+        items: [
+          `Idempotent ingestion, document versioning, duplicate detection, retries and dead-letter handling.`,
+          `OCR/extraction quality checks; preserve page and section provenance.`,
+          `PII classification and policy-approved transformation before indexing.`,
+          `Carry source ACLs, tenant ID, classification, retention and lineage into index metadata.`,
+          `Re-index when parser, chunker, embedding model or data policy changes.`
+        ]
+      },
+      {
+        title: `Retrieval + generation`,
+        items: [
+          `Evaluate hybrid retrieval, metadata filters, reranking and top-k settings.`,
+          `Enforce document authorization before retrieved content reaches the LLM.`,
+          `Defend against prompt injection and treat retrieved documents as untrusted input.`,
+          `Minimize context; inspect PII before model calls; validate output and citations.`,
+          `Use permission-aware caching and invalidate on document or ACL changes.`
+        ]
+      },
+      {
+        title: `Security + governance`,
+        items: [
+          `TLS in transit; encryption at rest; managed secrets and key rotation.`,
+          `Least privilege, RBAC/ABAC, tenant isolation and audit trails.`,
+          `PII-safe logs, traces, caches, queues, dead-letter payloads and evaluation datasets.`,
+          `Data residency, retention, deletion, legal hold and vendor approval.`
+        ]
+      },
+      {
+        title: `Reliability + operations`,
+        items: [
+          `Timeouts, retries with backoff, circuit breakers, rate limits and provider fallback.`,
+          `Measure ingestion lag, queue depth, retrieval latency, model latency, tokens, cache hit rate and errors.`,
+          `Golden evaluation dataset; regression tests for prompts, models, chunkers, embeddings and rerankers.`,
+          `Load tests, backups, disaster recovery, rollback and incident response.`
+        ]
+      }
+    ];
+
+    const PII_SIM_STATES = {
+      allow: {
+        label: `Policy Output (Allow)`,
+        code: `Employee Jordan Lee (j.lee@company.com, SSN 123-45-6789) approved Vendor Contract #VC-409.`,
+        note: `Data kept inside an approved trusted boundary with strict tenant + document ACL access controls.`
+      },
+      mask: {
+        label: `Policy Output (Mask / redact)`,
+        code: `Employee [PERSON_1] (j***@company.com, [SSN REDACTED]) approved Vendor Contract #VC-409.`,
+        note: `Sensitive values partially replaced or removed before chunking, embedding, model use, or logging.`
+      },
+      tokenize: {
+        label: `Policy Output (Tokenize)`,
+        code: `Employee <TOK_PER_882> (<TOK_MAIL_419>, <TOK_SSN_094>) approved Vendor Contract #VC-409.`,
+        note: `Sensitive identifiers replaced with tokens; reversible token map protected in a separate encrypted vault.`
+      },
+      encrypt: {
+        label: `Policy Output (Encrypt / restrict)`,
+        code: `[RESTRICTED DOCUMENT #VC-409] — Encrypted in KMS-protected store; excluded from general RAG search index.`,
+        note: `Original protected and excluded from general indexes and LLM context for highly sensitive or regulated records.`
+      },
+      quarantine: {
+        label: `Policy Output (Quarantine)`,
+        code: `[PROCESSING PAUSED — QUARANTINE QUEUE] Low-confidence PII score (0.58) flagged for human policy review.`,
+        note: `Automated chunking and indexing halted pending human verification.`
+      }
+    };
+
+    // Step summaries + data/PII payloads at each boundary (merged from the colour edition)
+    const STEP_EXTRA = {
+  "1": {
+    "summary": "Batch and event-driven enterprise connectors pull raw documents, spreadsheets, slides, HTML, and database records while capturing source ID/version, tenant, and origin ACLs. Originals are preserved securely in encrypted object storage before any transformation occurs.",
+    "payloadLabel": "Incoming Raw Enterprise Artifact (Step 1)",
+    "payload": "{ source_id: \"hr_policy_v4.pdf\", tenant: \"acme-eu\", acl: [\"role:hr_admin\", \"grp:eu_compliance\"], sha256: \"9f8c...e12a\" }"
+  },
+  "2": {
+    "summary": "Docling parses heterogeneous PDF, DOCX, PPT, and HTML files into structured document trees with page and section provenance preserved. Idempotent ingestion checks document versions and deduplicates identical content hashes before downstream processing.",
+    "payloadLabel": "Structured Document AST (Docling)",
+    "payload": "DoclingDocument(pages=14, sections=22, provenance=preserved, dedup_status=\"new_version_v4\")"
+  },
+  "3": {
+    "summary": "Specialized layout analysis, table structure reconstruction, and OCR recover text from scanned pages, embedded images, and complex multi-column tables. Quality checks flag low-confidence scans before PII classification runs.",
+    "payloadLabel": "Extracted Table & OCR Markdown",
+    "payload": "| Employee | Email | National_ID | Tier |\n| Jordan Lee | jlee@company.com | 123-45-6789 | EU-Confidential |"
+  },
+  "4": {
+    "summary": "Microsoft Presidio combines deterministic regex/checksum patterns for structured IDs with NER and custom domain recognizers for contextual entities. Every span is tagged with entity type, confidence score, and document sensitivity classification.",
+    "payloadLabel": "Presidio Entity Detection Output",
+    "payload": "Entities: [PERSON:\"Jordan Lee\" (0.94), EMAIL:\"jlee@company.com\" (0.99), US_SSN:\"123-45-6789\" (0.98)] -> Class: CONFIDENTIAL_PII"
+  },
+  "5": {
+    "summary": "Policy rules decide how each detected entity is handled rather than blindly erasing everything: Allow inside trusted boundaries, Mask/redact (j***@company.com or [EMAIL REDACTED]), Tokenize with a separate protected vault, Encrypt/restrict regulated records, or Quarantine low-confidence items for human review.",
+    "payloadLabel": "Policy-Approved Sanitized Representation",
+    "payload": "Policy=MASK_AND_TOKENIZE -> \"Employee: [TOK_EMP_8492] | Email: j***@company.com | SSN: [SSN REDACTED]\""
+  },
+  "6": {
+    "summary": "Docling HybridChunker splits policy-approved documents along structural headings and token budgets while enriching every chunk with mandatory governance metadata: source ID/version, tenant, ACLs, classification, page/section provenance, retention date, and processing version.",
+    "payloadLabel": "Enriched Chunk + Governance Metadata",
+    "payload": "{ chunk_id: \"c_042\", text: \"...\", meta: { tenant: \"acme-eu\", acl: [\"role:hr_admin\"], page: 3, retention: \"2029-12-31\", proc_ver: \"v2.4\" } }"
+  },
+  "7": {
+    "summary": "A single versioned embedding model encodes each sanitized chunk into dense vectors alongside lexical full-text/BM25 tokens. Re-indexing triggers automatically whenever the parser, chunker, embedding model, or PII data policy changes.",
+    "payloadLabel": "Committed Hybrid Index Record",
+    "payload": "UPSERT pgvector_chunks (embedding[1024], tsvector, tenant=\"acme-eu\", acl=[\"role:hr_admin\"]) -> INDEXED"
+  },
+  "8": {
+    "summary": "User queries arrive over TLS through the API Gateway and FastAPI serving layer, carrying verified OAuth 2.0 / OIDC identity tokens, tenant context, and request correlation IDs.",
+    "payloadLabel": "Authenticated Request Envelope",
+    "payload": "POST /v1/rag/query | sub=\"u_914\", tenant=\"acme-eu\", groups=[\"grp:eu_compliance\"], tls=\"1.3\""
+  },
+  "9": {
+    "summary": "Before any retrieval happens, identity claims resolve into strict tenant isolation and RBAC/ABAC document ACL predicates. Remember the critical rule: masking protects values, while authorization decides whether a user may access a document at all.",
+    "payloadLabel": "Resolved Authorization Filter Predicate",
+    "payload": "OPA Decision: ALLOW_QUERY | Effective Filter: tenant == \"acme-eu\" AND acl INTERSECTS [\"role:hr_read\", \"grp:eu_compliance\"]"
+  },
+  "10": {
+    "summary": "The inbound user prompt is scanned before caching or model execution. Depending on policy and provider approval, PII in the question is allowed inside a trusted enclave, transformed/redacted, or blocked with a safe policy notice.",
+    "payloadLabel": "Sanitized Runtime Query",
+    "payload": "Raw: \"What is Jordan Lee (123-45-6789) EU leave balance?\" -> Transformed: \"What is [PERSON] ([SSN REDACTED]) EU leave balance?\""
+  },
+  "11": {
+    "summary": "LangGraph coordinates stateful query routing, tool execution, and fallbacks. Semantic caching in Redis/RedisVL is strictly partitioned by tenant, user permissions, and prompt/model versions, and invalidates immediately when documents or ACLs change.",
+    "payloadLabel": "Permission-Partitioned Cache Lookup",
+    "payload": "CacheKey(tenant=\"acme-eu\", acl_hash=\"7b2f91\", prompt_ver=\"v3\", model=\"gpt-4o-ent\") -> CACHE MISS (proceed to retrieval)"
+  },
+  "12": {
+    "summary": "Dense vector similarity and sparse BM25 keyword search execute with metadata and document ACL filters pushed directly into the database query itself — guaranteeing unauthorized chunks never leave the index.",
+    "payloadLabel": "ACL-Filtered Hybrid Candidates (Top-20)",
+    "payload": "SQL/pgvector + FTS WHERE tenant='acme-eu' AND acl && ARRAY['grp:eu_compliance'] -> 20 authorized chunks returned"
+  },
+  "13": {
+    "summary": "A cross-encoder reranker (Cohere Rerank, BGE, Jina, or Voyage) narrows candidates to the top-k passages, followed by a pre-model context PII inspection that minimizes or transforms sensitive spans before prompt assembly and treats retrieved text as untrusted against prompt injection.",
+    "payloadLabel": "Minimized Context Window (Top-4)",
+    "payload": "Reranked Top-4 (scores 0.94..0.81) -> Pre-LLM PII Check: 0 unapproved entities | Prompt-injection scan: PASS"
+  },
+  "14": {
+    "summary": "The LLM Gateway (LiteLLM, Portkey, Kong) enforces token budgets, rate limits, timeouts, circuit breakers, and approved provider fallback, while NeMo Guardrails, Lakera, or Guardrails AI block jailbreaks, prompt injections, and policy violations.",
+    "payloadLabel": "Guarded Provider Request",
+    "payload": "LiteLLM Route: primary=\"azure-east-2\" (fallback=\"bedrock-eu\") | Guardrails: NeMo+Lakera=PASS | Budget: 1,420/4,000 tok"
+  },
+  "15": {
+    "summary": "The approved model generates a candidate completion, which is immediately validated before release: verifying citation faithfulness, grounding against retrieved chunks, JSON/response schema conformance, safety policies, and final output PII scanning.",
+    "payloadLabel": "Post-Generation Validation Gate",
+    "payload": "Grounding=0.96 | Citations=[doc_4#p3] | JSON_Schema=VALID | Output_PII_Scan=CLEAN"
+  },
+  "16": {
+    "summary": "The grounded, schema-valid, PII-safe answer with verifiable document citations returns to the authorized caller. Request/document IDs and policy outcomes are logged while raw prompts, passages, and completions are redacted from logs and traces.",
+    "payloadLabel": "Delivered Authorized Response",
+    "payload": "200 OK -> \"EU statutory carryover is capped at 5 days [Source: hr_policy_v4.pdf, Section 4.2, Page 3].\" (Trace logged, raw PII redacted)"
+  },
+  "platform": {
+    "summary": "Seven shared platform modules govern both Offline Ingestion and Online RAG Execution: encrypted secrets and key rotation, data residency/retention/lineage, asynchronous queues, OpenTelemetry + Langfuse tracing, continuous Ragas golden-dataset and red-team safety tests, Terraform/Kubernetes delivery, and PII-safe redacted operations across logs, caches, and dead-letter queues.",
+    "payloadLabel": "Continuous Governance & Evaluation Snapshot",
+    "payload": "OTel Trace=OK | Langfuse=Redacted | Ragas Faithfulness=0.94 | Context Recall=0.91 | Red-Team Jailbreak Block=100%"
+  }
+};
+
+    const PII_SIM_DETAIL = {
+  "allow": {
+    "label": "Policy-Approved Output (Allow — Trusted Boundary)",
+    "code": "ACTION: ALLOW (Internal EU HR trusted enclave, strict RBAC)\nSTORED CHUNK: \"Employee: Jordan Lee | Email: jlee@company.com | SSN: 123-45-6789 | Dept: Finance-EU\"\nACL METADATA: { tenant: \"acme-eu\", acl: [\"role:hr_admin\"], classification: \"CONFIDENTIAL_INTERNAL\" }"
+  },
+  "mask": {
+    "label": "Policy-Approved Output (Mask / Redact)",
+    "code": "ACTION: MASK / REDACT (Before indexing, model call & logging)\nSTORED CHUNK: \"Employee: [PERSON_REDACTED] | Email: j***@company.com | SSN: [SSN_REDACTED] | Dept: Finance-EU\"\nAUDIT LOG: { entities_masked: [\"PERSON\", \"EMAIL_ADDRESS\", \"US_SSN\"], original_preserved: \"s3://secure-vault/\" }"
+  },
+  "tokenize": {
+    "label": "Policy-Approved Output (Tokenize — Reversible Vault)",
+    "code": "ACTION: TOKENIZE (Separate encrypted token map protected by KMS)\nSTORED CHUNK: \"Employee: <<TOK_PER_901>> | Email: <<TOK_EML_442>> | SSN: <<TOK_SSN_778>> | Dept: Finance-EU\"\nRE-ID ACCESS: Requires separate HR-ReID scope + audit trail"
+  },
+  "encrypt": {
+    "label": "Policy-Approved Output (Encrypt / Restrict)",
+    "code": "ACTION: ENCRYPT / RESTRICT (Excluded from general vector & keyword indexes)\nINDEX STATUS: Document withheld from shared pgvector index; encrypted original stored in KMS-backed vault.\nRETRIEVAL POLICY: Only accessible via isolated regulated workflow."
+  },
+  "quarantine": {
+    "label": "Policy-Approved Output (Quarantine — Human Review)",
+    "code": "ACTION: QUARANTINE (Automated indexing paused)\nREASON: Low-confidence recognizer match (0.54 < 0.75 threshold) on contextual identifier.\nQUEUE: Routed to DLP Human Review Queue with redacted preview."
+  }
+};
+
+    const CHECKLIST_COLORS = ['blue', 'green', 'red', 'purple'];
+    let activeLayerFilter = 'all';
+
+    const MODAL_SEQUENCE = ['overview','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','security','gov','bg','obs','eval','deploy','piisafe'];
+
+    let currentBeat = 0;
+    let currentModalNodeId = 'overview';
+    let flowAnimationsActive = true;
+    let checkedState = {};
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderStepsNarrative() {
+      const container = document.getElementById('stepsContainer');
+      if (!container) return;
+      container.innerHTML = '';
+
+      BEATS.forEach((beat, i) => {
+        const node = NODES[beat.nodeId];
+        if (!node) return;
+        const altPreview = node.alternatives.slice(0, 4).join(' • ') + (node.alternatives.length > 4 ? ' +' + (node.alternatives.length - 4) + ' more' : '');
+        const html = `
+          <div class="step" data-step="${i}">
+            <article class="step-card card-${node.layer}">
+              <div class="step-meta-row">
+                <span class="step-beat-idx">${node.badge} · ${node.lane}</span>
+                <span class="step-layer-pill pill-${node.layer}">${node.layerLabel}</span>
+              </div>
+              <h3>${node.title}</h3>
+              <p>${node.notes}</p>
+              ${STEP_EXTRA[node.id] ? `<p class="step-summary">${STEP_EXTRA[node.id].summary}</p>` : ''}
+              <div class="step-spec-box">
+                <div class="step-spec-row">
+                  <span class="step-spec-key">Primary</span>
+                  <span><strong>${node.primary}</strong></span>
+                </div>
+                <div class="step-spec-row">
+                  <span class="step-spec-key">Alt Tools</span>
+                  <span>${altPreview}</span>
+                </div>
+                <div class="step-spec-row">
+                  <span class="step-spec-key">Control Rule</span>
+                  <span>${node.rule}</span>
+                </div>
+              </div>
+              ${STEP_EXTRA[node.id] ? `<div class="payload-well"><span class="payload-label">${STEP_EXTRA[node.id].payloadLabel}</span><code>${escHtml(STEP_EXTRA[node.id].payload)}</code></div>` : ''}
+              <div class="step-card-actions">
+                <button type="button" class="btn btn-compact btn-primary" onclick="openToolPopup('${node.id}')">View Tools &amp; Alternatives</button>
+                ${i < BEATS.length - 1 ? `<button type="button" class="btn btn-compact btn-ghost" onclick="jumpToBeat(${i + 1})">Next Step →</button>` : ''}
+              </div>
+            </article>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', html);
+      });
+    }
+
+    function drawFlowConnectors() {
+      const canvas = document.getElementById('archCanvas');
+      const group = document.getElementById('flowPathsGroup');
+      if (!canvas || !group) return;
+
+      const cRect = canvas.getBoundingClientRect();
+      if (cRect.width < 10 || cRect.height < 10) return;
+
+      function getBox(id) {
+        const el = canvas.querySelector(`[data-node-id="${id}"]`);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - cRect.left,
+          right: r.right - cRect.left,
+          top: r.top - cRect.top,
+          bottom: r.bottom - cRect.top,
+          cx: (r.left + r.right) / 2 - cRect.left,
+          cy: (r.top + r.bottom) / 2 - cRect.top
+        };
+      }
+
+      const paths = [];
+      function addPath(id, d, cls, marker) {
+        paths.push({ id, d, cls, marker });
+      }
+
+      // Sequential vertical connectors in Lane 01 (1->2->3->4->5->6->7)
+      for (let s = 1; s < 7; s++) {
+        const a = getBox(String(s));
+        const b = getBox(String(s + 1));
+        if (a && b) {
+          addPath(`e${s}-${s + 1}`, `M ${a.cx} ${a.bottom} L ${b.cx} ${b.top - 2}`, 'flow-path', 'url(#arrow-muted)');
+        }
+      }
+
+      // Cross-lane Governed Index connector (7 -> 12)
+      const n7 = getBox('7');
+      const n12 = getBox('12');
+      if (n7 && n12) {
+        const midX = (n7.right + n12.left) / 2;
+        addPath(
+          'e7-12',
+          `M ${n7.right} ${n7.cy} C ${midX} ${n7.cy}, ${midX} ${n12.cy}, ${n12.left - 3} ${n12.cy}`,
+          'flow-path flow-cross',
+          'url(#arrow-cross)'
+        );
+      }
+
+      // Sequential vertical connectors in Lane 02 (8->9->10->11->12->13->14->15->16)
+      for (let s = 8; s < 16; s++) {
+        const a = getBox(String(s));
+        const b = getBox(String(s + 1));
+        if (a && b) {
+          addPath(`e${s}-${s + 1}`, `M ${a.cx} ${a.bottom} L ${b.cx} ${b.top - 2}`, 'flow-path', 'url(#arrow-muted)');
+        }
+      }
+
+      // Semantic Cache Hit shortcut curve (11 -> 16)
+      const n11 = getBox('11');
+      const n16 = getBox('16');
+      if (n11 && n16) {
+        const bulgeX = Math.max(n11.right, n16.right) + 10;
+        addPath(
+          'e11-16',
+          `M ${n11.right} ${n11.cy} C ${bulgeX} ${n11.cy + 20}, ${bulgeX} ${n16.cy - 20}, ${n16.right + 2} ${n16.cy}`,
+          'flow-path flow-cache',
+          'url(#arrow-gov)'
+        );
+      }
+
+      // Lane 03 Governance connectors feeding Lane 02
+      const govPairs = [
+        ['eg-1', 'gov', '9'],
+        ['eg-2', 'bg', '11'],
+        ['eg-3', 'obs', '13'],
+        ['eg-4', 'eval', '14'],
+        ['eg-5', 'deploy', '15'],
+        ['eg-6', 'piisafe', '16']
+      ];
+      govPairs.forEach(([edgeId, gId, targetId]) => {
+        const g = getBox(gId);
+        const t = getBox(targetId);
+        if (g && t) {
+          addPath(edgeId, `M ${g.left} ${g.cy} L ${t.right + 3} ${t.cy}`, 'flow-path flow-gov', 'url(#arrow-gov)');
+        }
+      });
+
+      group.innerHTML = paths.map(p =>
+        `<path id="edge-${p.id}" data-edge-id="${p.id}" d="${p.d}" class="${p.cls}" marker-end="${p.marker}" />` +
+        `<path id="pulse-${p.id}" data-pulse-id="${p.id}" d="${p.d}" class="flow-pulse" />`
+      ).join('') + (n7 && n12 ? `<text x="${((n7.right + n12.left) / 2).toFixed(1)}" y="${(((n7.cy + n12.cy) / 2) - 6).toFixed(1)}" text-anchor="middle" fill="var(--flow-cross)" font-family="var(--font-label)" font-size="8.5" font-weight="700">INDEX</text>` : '');
+
+      updateActiveHighlights(currentBeat);
+    }
+
+    function updateActiveHighlights(i) {
+      const beat = BEATS[i] || BEATS[0];
+      const node = NODES[beat.nodeId] || NODES.overview;
+
+      // Update diagram node highlights
+      document.querySelectorAll('.diag-node').forEach(el => {
+        const id = el.getAttribute('data-node-id');
+        if (beat.activeNodes.includes(id)) {
+          el.classList.add('is-active-node');
+        } else {
+          el.classList.remove('is-active-node');
+        }
+      });
+
+      applyLayerFilter();
+
+      // Update SVG connector highlights + animated pulses
+      document.querySelectorAll('[data-edge-id]').forEach(pathEl => {
+        const eid = pathEl.getAttribute('data-edge-id');
+        const pulseEl = document.getElementById('pulse-' + eid);
+        if (beat.activeEdges.includes(eid)) {
+          pathEl.classList.add('is-active-flow');
+          pathEl.setAttribute('marker-end', 'url(#arrow-active)');
+          if (pulseEl) pulseEl.classList.add('is-pulsing');
+        } else {
+          pathEl.classList.remove('is-active-flow');
+          const origMarker = pathEl.classList.contains('flow-cross')
+            ? 'url(#arrow-cross)'
+            : (pathEl.classList.contains('flow-gov') || pathEl.classList.contains('flow-cache') ? 'url(#arrow-gov)' : 'url(#arrow-muted)');
+          pathEl.setAttribute('marker-end', origMarker);
+          if (pulseEl) pulseEl.classList.remove('is-pulsing');
+        }
+      });
+
+      // Update toolbar & footer
+      const badge = document.getElementById('toolbarBadge');
+      const title = document.getElementById('toolbarTitle');
+      const ruleText = document.getElementById('footerRuleText');
+      if (badge) badge.textContent = node.badge;
+      if (title) title.textContent = node.title;
+      if (ruleText) ruleText.textContent = node.rule;
+
+      // Update jump buttons
+      document.querySelectorAll('.jump-btn').forEach((btn, idx) => {
+        if (idx === i) btn.classList.add('is-current');
+        else btn.classList.remove('is-current');
+      });
+
+      // Update Prev/Next button states
+      const prevBtn = document.getElementById('btnPrevBeat');
+      const nextBtn = document.getElementById('btnNextBeat');
+      if (prevBtn) prevBtn.disabled = (i <= 0);
+      if (nextBtn) nextBtn.disabled = (i >= BEATS.length - 1);
+    }
+
+    function renderGraphic(i) {
+      currentBeat = i;
+      updateActiveHighlights(i);
+    }
+
+    function activate(i) {
+      const nodes = document.querySelectorAll('.scrolly .step');
+      nodes.forEach(n => n.classList.remove('is-active'));
+      if (nodes[i]) nodes[i].classList.add('is-active');
+      renderGraphic(i);
+    }
+
+    function jumpToBeat(i) {
+      const clamped = Math.max(0, Math.min(BEATS.length - 1, i));
+      const target = document.querySelector(`.scrolly .step[data-step="${clamped}"]`);
+      activate(clamped);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function stepBeat(delta) {
+      jumpToBeat(currentBeat + delta);
+    }
+
+    function handleNodeClick(stepNum) {
+      const beatIdx = stepNum;
+      activate(beatIdx);
+      openToolPopup(String(stepNum));
+    }
+
+    function setLayerFilter(layer) {
+      activeLayerFilter = layer;
+      document.querySelectorAll('[data-layer-filter]').forEach(btn => {
+        btn.classList.toggle('is-selected', btn.getAttribute('data-layer-filter') === layer);
+      });
+      applyLayerFilter();
+    }
+
+    function applyLayerFilter() {
+      document.querySelectorAll('.arch-canvas .diag-node').forEach(el => {
+        const m = el.className.match(/node-(blue|green|amber|purple|red)/);
+        const nodeLayer = m ? m[1] : '';
+        const match = activeLayerFilter === 'all' || nodeLayer === activeLayerFilter;
+        el.classList.toggle('is-dimmed', !match && !el.classList.contains('is-active-node'));
+      });
+    }
+
+    function toggleFlowAnim() {
+      flowAnimationsActive = !flowAnimationsActive;
+      const canvas = document.getElementById('archCanvas');
+      const btn = document.getElementById('btnToggleAnim');
+      if (canvas) {
+        if (flowAnimationsActive) canvas.classList.remove('animations-paused');
+        else canvas.classList.add('animations-paused');
+      }
+      if (btn) {
+        btn.textContent = flowAnimationsActive ? `Flow: Live` : `Flow: Paused`;
+        if (flowAnimationsActive) btn.classList.add('is-toggled');
+        else btn.classList.remove('is-toggled');
+      }
+    }
+
+    function openCurrentPopup() {
+      const beat = BEATS[currentBeat] || BEATS[0];
+      openToolPopup(beat.nodeId);
+    }
+
+    function openToolPopup(nodeId) {
+      const node = NODES[String(nodeId)];
+      if (!node) return;
+      currentModalNodeId = String(nodeId);
+
+      const pill = document.getElementById('modalLayerPill');
+      const lane = document.getElementById('modalLaneLabel');
+      const title = document.getElementById('modalTitle');
+      const primary = document.getElementById('modalPrimary');
+      const alts = document.getElementById('modalAlternatives');
+      const inbound = document.getElementById('modalInbound');
+      const outbound = document.getElementById('modalOutbound');
+      const rule = document.getElementById('modalRule');
+      const notes = document.getElementById('modalNotes');
+      const backdrop = document.getElementById('toolModalBackdrop');
+
+      if (pill) {
+        pill.className = `step-layer-pill pill-${node.layer}`;
+        pill.textContent = node.layerLabel;
+      }
+      if (lane) lane.textContent = node.lane;
+      if (title) title.textContent = node.title;
+      if (primary) primary.textContent = node.primary;
+      if (alts) {
+        alts.innerHTML = node.alternatives.map(a => `<span class="alt-tag">${a}</span>`).join('');
+      }
+      if (inbound) inbound.textContent = node.inbound;
+      if (outbound) outbound.textContent = node.outbound;
+      if (rule) rule.textContent = node.rule;
+      if (notes) notes.textContent = node.notes;
+      const ex = STEP_EXTRA[node.id];
+      const sumEl = document.getElementById('modalSummary');
+      const pWell = document.getElementById('modalPayloadWell');
+      if (sumEl) { sumEl.textContent = ex ? ex.summary : ''; sumEl.style.display = ex ? '' : 'none'; }
+      if (pWell) {
+        pWell.style.display = ex ? '' : 'none';
+        if (ex) {
+          document.getElementById('modalPayloadLabel').textContent = ex.payloadLabel;
+          document.getElementById('modalPayload').textContent = ex.payload;
+        }
+      }
+
+      const idx = MODAL_SEQUENCE.indexOf(currentModalNodeId);
+      const prevBtn = document.getElementById('modalPrevBtn');
+      const nextBtn = document.getElementById('modalNextBtn');
+      if (prevBtn) prevBtn.disabled = (idx <= 0);
+      if (nextBtn) nextBtn.disabled = (idx >= MODAL_SEQUENCE.length - 1);
+
+      if (backdrop) backdrop.classList.add('is-open');
+    }
+
+    function closeToolPopup() {
+      const backdrop = document.getElementById('toolModalBackdrop');
+      if (backdrop) backdrop.classList.remove('is-open');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'toolModalBackdrop') {
+        closeToolPopup();
+      }
+    }
+
+    function navigateModal(delta) {
+      const idx = MODAL_SEQUENCE.indexOf(currentModalNodeId);
+      const nextIdx = Math.max(0, Math.min(MODAL_SEQUENCE.length - 1, idx + delta));
+      openToolPopup(MODAL_SEQUENCE[nextIdx]);
+    }
+
+    function syncScrollToModalNode() {
+      const node = NODES[currentModalNodeId];
+      closeToolPopup();
+      if (node && typeof node.beatIndex === 'number') {
+        jumpToBeat(node.beatIndex);
+      }
+    }
+
+    // Section 2 PII Outcome Simulator
+    function setPiiOutcome(outcome) {
+      const state = PII_SIM_STATES[outcome];
+      if (!state) return;
+
+      const lbl = document.getElementById('simOutcomeLabel');
+      const code = document.getElementById('simOutcomeCode');
+      const note = document.getElementById('simOutcomeNote');
+      if (lbl) lbl.textContent = state.label;
+      if (code) code.textContent = state.code;
+      if (note) note.textContent = state.note;
+      const det = PII_SIM_DETAIL[outcome];
+      const dl = document.getElementById('simDetailLabel');
+      const dc = document.getElementById('simDetailCode');
+      if (det && dl) dl.textContent = det.label;
+      if (det && dc) dc.textContent = det.code;
+
+      document.querySelectorAll('[data-sim-outcome]').forEach(btn => {
+        if (btn.getAttribute('data-sim-outcome') === outcome) {
+          btn.classList.remove('btn-ghost');
+          btn.classList.add('btn-primary');
+        } else {
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-ghost');
+        }
+      });
+
+      document.querySelectorAll('#piiOutcomesTable tbody tr').forEach(tr => {
+        if (tr.getAttribute('data-outcome') === outcome) tr.classList.add('is-highlighted-row');
+        else tr.classList.remove('is-highlighted-row');
+      });
+    }
+
+    // Section 3 Authorization vs Masking Boundary Tester
+    function evaluateBoundary() {
+      const authEl = document.getElementById('authSelect');
+      const maskEl = document.getElementById('maskSelect');
+      const badge = document.getElementById('boundaryStatusBadge');
+      const trace = document.getElementById('boundaryTrace');
+      if (!authEl || !maskEl || !badge || !trace) return;
+
+      const auth = authEl.value;
+      const mask = maskEl.value;
+
+      if (auth === 'unauthorized') {
+        badge.textContent = `BLOCKED BEFORE RETRIEVAL / LLM · AUTHORIZATION FAILED`;
+        trace.textContent = mask === 'masked'
+          ? `Even though PII masking is enabled, Step 09 AuthZ & Step 12 ACL filter BLOCK document access. Never send unauthorized content to the LLM, even if PII has been masked.`
+          : `Step 09 AuthZ & Step 12 ACL filter DENY retrieval. Zero unauthorized chunks enter context or model prompt.`;
+      } else {
+        badge.textContent = mask === 'masked'
+          ? `EXECUTION PERMITTED · MASKED CONTEXT`
+          : `EXECUTION PERMITTED · TRUSTED BOUNDARY POLICY`;
+        trace.textContent = mask === 'masked'
+          ? `Step 09 AuthZ PASS → Step 12 ACL filter returns 4 chunks → Step 13 masks PII → Step 14 LiteLLM + NeMo Guardrails → Step 15 Grounding + PII scan PASS → Step 16 Answer + Citations`
+          : `Step 09 AuthZ PASS → Step 12 ACL filter returns authorized chunks → Step 13 confirms approved model-provider boundary → Step 14 LiteLLM + Guardrails → Step 15 Grounding + output validation PASS → Step 16 Answer + Citations`;
+      }
+    }
+
+    // Section 4 Tools Matrix
+    function renderToolsMatrix(query, colorFilter) {
+      const tbody = document.getElementById('toolsMatrixBody');
+      if (!tbody) return;
+      const q = (query || '').trim().toLowerCase();
+
+      const filtered = TOOLS_MATRIX.filter(row => {
+        const colorMatch = colorFilter === 'all' || row.color === colorFilter;
+        const textMatch = !q ||
+          row.layer.toLowerCase().includes(q) ||
+          row.primary.toLowerCase().includes(q) ||
+          row.alts.toLowerCase().includes(q);
+        return colorMatch && textMatch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4">No matching layers or tools found. Clear the filter to view all 21 layers.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(row => `
+        <tr>
+          <td><strong>${row.layer}</strong></td>
+          <td><span class="step-layer-pill pill-${row.color}">${row.colorName}</span></td>
+          <td><button type="button" class="btn btn-compact btn-ghost" onclick="openToolPopup('${row.stepId}')">${row.primary}</button></td>
+          <td>${row.alts}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterToolsTable() {
+      const searchEl = document.getElementById('toolSearch');
+      const colorEl = document.getElementById('layerColorFilter');
+      renderToolsMatrix(searchEl ? searchEl.value : '', colorEl ? colorEl.value : 'all');
+    }
+
+    // Section 5 Production Readiness Checklist + State Persistence
+    function renderChecklist() {
+      const grid = document.getElementById('checklistGrid');
+      if (!grid) return;
+
+      grid.innerHTML = CHECKLIST_GROUPS.map((group, gIdx) => `
+        <div class="card-wrapper">
+          <div class="checklist-card node-${CHECKLIST_COLORS[gIdx % CHECKLIST_COLORS.length]}">
+            <h3>${group.title}<span class="domain-badge" id="domain-badge-${gIdx}">0 / ${group.items.length}</span></h3>
+            <ul class="check-list">
+              ${group.items.map((item, iIdx) => {
+                const key = `chk_${gIdx}_${iIdx}`;
+                const isChecked = Boolean(checkedState[key]);
+                return `
+                  <li class="check-item ${isChecked ? 'is-checked' : ''}" id="li-${key}">
+                    <input type="checkbox" id="${key}" ${isChecked ? 'checked' : ''} onchange="toggleChecklistItem('${key}', this.checked)">
+                    <label for="${key}">${item}</label>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          </div>
+        </div>
+      `).join('');
+
+      updateChecklistProgress();
+    }
+
+    function updateChecklistProgress() {
+      const total = CHECKLIST_GROUPS.reduce((acc, g) => acc + g.items.length, 0);
+      const count = Object.values(checkedState).filter(Boolean).length;
+      const pill = document.getElementById('checklistProgressPill');
+      if (pill) pill.textContent = `${count} / ${total} Verified`;
+      const bar = document.getElementById('readinessBar');
+      if (bar) bar.style.width = `${total ? Math.round((count / total) * 100) : 0}%`;
+      CHECKLIST_GROUPS.forEach((g, gi) => {
+        const done = g.items.filter((_, ii) => checkedState[`chk_${gi}_${ii}`]).length;
+        const b = document.getElementById('domain-badge-' + gi);
+        if (b) b.textContent = `${done} / ${g.items.length}`;
+      });
+    }
+
+    async function toggleChecklistItem(key, checked) {
+      checkedState[key] = checked;
+      const li = document.getElementById('li-' + key);
+      if (li) {
+        if (checked) li.classList.add('is-checked');
+        else li.classList.remove('is-checked');
+      }
+      updateChecklistProgress();
+      await persistAppState();
+    }
+
+    async function resetChecklist(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Reset Checklist`;
+      }
+      checkedState = {};
+      renderChecklist();
+      await persistAppState();
+    }
+
+    async function persistAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({ checkedState: checkedState });
+        } catch (err) {
+          // Graceful fallback if host denies state write
+        }
+      }
+    }
+
+    async function initApp() {
+      renderStepsNarrative();
+      renderToolsMatrix('', 'all');
+      evaluateBoundary();
+      setPiiOutcome('allow');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.checkedState && typeof saved.checkedState === 'object') {
+            checkedState = saved.checkedState;
+          }
+        } catch (err) {
+          // Start with empty state
+        }
+      }
+      renderChecklist();
+
+      // Render initial sticky graphic state unconditionally
+      activate(0);
+      drawFlowConnectors();
+
+      // Wire Scrollytelling Engine (Scrollama + IntersectionObserver fallback)
+      const nodes = document.querySelectorAll('.scrolly .step');
+      if (window.scrollama) {
+        const sc = scrollama();
+        sc.setup({ step: '.scrolly .step', offset: 0.52 })
+          .onStepEnter(({ index }) => activate(index));
+        window.addEventListener('resize', function () {
+          sc.resize();
+          drawFlowConnectors();
+        });
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              activate(Number(entry.target.dataset.step));
+            }
+          });
+        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+        nodes.forEach(n => io.observe(n));
+        window.addEventListener('resize', drawFlowConnectors);
+      }
+
+      if (window.ResizeObserver) {
+        const canvas = document.getElementById('archCanvas');
+        if (canvas) {
+          const ro = new ResizeObserver(function () {
+            drawFlowConnectors();
+          });
+          ro.observe(canvas);
+        }
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeToolPopup();
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
